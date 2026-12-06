@@ -1,0 +1,4188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gobak Sodor: Nusantara Arena — Online & Solo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 50% 18%, #852e12 0%, #3d1214 55%, #190709 100%);
+      color: #fffbeb;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Batik Kawung Subtle Overlay */
+    .batik-pattern {
+      background-image: url("data:image/svg+xml,%3Csvg width='48' height='48' viewBox='0 0 48 48' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23fbbf24' fill-opacity='0.06'%3E%3Cpath d='M24 0c4.4 0 8 3.6 8 8s-3.6 8-8 8-8-3.6-8-8 3.6-8 8-8zm0 32c4.4 0 8 3.6 8 8s-3.6 8-8 8-8-3.6-8-8 3.6-8 8-8zM0 24c0-4.4 3.6-8 8-8s8 3.6 8 8-3.6 8-8 8-8-3.6-8-8zm32 0c0-4.4 3.6-8 8-8s8 3.6 8 8-3.6 8-8 8-8-3.6-8-8z'/%3E%3Ccircle cx='24' cy='24' r='3'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .btn-arcade {
+      transition: all 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.38);
+    }
+    .btn-arcade:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.42);
+    }
+    .btn-arcade:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.38);
+    }
+    .btn-arcade:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .option-card {
+      transition: all 0.16s ease;
+      border: 2px solid rgba(251, 191, 36, 0.22);
+      background: rgba(24, 9, 11, 0.62);
+    }
+    .option-card:hover {
+      border-color: rgba(251, 191, 36, 0.58);
+      background: rgba(69, 26, 18, 0.72);
+    }
+    .option-card.active {
+      border-color: #fbbf24;
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.42), rgba(180, 83, 9, 0.6));
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
+    }
+
+    .tab-pill {
+      transition: all 0.18s ease;
+    }
+    .tab-pill.active {
+      background: linear-gradient(135deg, #f59e0b, #dc2626);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+      border-color: rgba(254, 243, 199, 0.55);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 1rem;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.2);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(251, 191, 36, 0.4);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="batik-pattern">
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastBanner" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-2xl bg-stone-950/95 border border-amber-400/70 text-amber-200 text-xs sm:text-sm font-bold shadow-2xl opacity-0 -translate-y-2 transition-all duration-200 flex items-center gap-2">
+    <span id="toastIcon">✨</span>
+    <span id="toastText">Tersalin ke clipboard!</span>
+  </div>
+
+  <!-- ==================== TOP HUD HEADER ==================== -->
+  <header class="w-full px-3 sm:px-6 py-2.5 flex items-center justify-between bg-black/40 backdrop-blur-md border-b border-amber-500/25 z-20 shrink-0">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-red-600 flex items-center justify-center shadow-lg border border-amber-200/50">
+        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <rect x="3" y="3" width="18" height="18" rx="3" />
+          <line x1="12" y1="3" x2="12" y2="21" />
+          <line x1="3" y1="9" x2="21" y2="9" />
+          <line x1="3" y1="15" x2="21" y2="15" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-base sm:text-xl font-bold tracking-wide text-amber-300 leading-none">GOBAK SODOR</h1>
+        <p class="text-[10px] sm:text-xs text-amber-100/75 font-semibold tracking-widest uppercase">Nusantara Arena</p>
+      </div>
+    </div>
+
+    <!-- Live Scoreboard -->
+    <div id="hudScoreboard" class="hidden items-center gap-2 sm:gap-5 bg-stone-950/80 px-3 sm:px-5 py-1.5 rounded-2xl border border-amber-400/35 shadow-inner">
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-red-500 ring-2 ring-white"></span>
+        <div class="text-left">
+          <div class="text-[10px] uppercase tracking-wider text-red-300 font-bold" id="hudTeamALabel">Tim Merah</div>
+          <div class="text-sm sm:text-lg font-display font-bold text-white leading-none" id="hudScoreA">0</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col items-center px-2 sm:px-3 border-x border-amber-500/20">
+        <span id="hudHalfBadge" class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Babak 1</span>
+        <span id="hudTimer" class="text-base sm:text-xl font-display font-bold text-amber-100 tabular-nums leading-tight">01:00</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="text-right">
+          <div class="text-[10px] uppercase tracking-wider text-sky-300 font-bold" id="hudTeamBLabel">Tim Biru</div>
+          <div class="text-sm sm:text-lg font-display font-bold text-white leading-none" id="hudScoreB">0</div>
+        </div>
+        <span class="w-3 h-3 rounded-full bg-sky-500 ring-2 ring-amber-300"></span>
+      </div>
+    </div>
+
+    <!-- Utility Buttons -->
+    <div class="flex items-center gap-2">
+      <button id="btnRules" class="btn-arcade px-3 py-1.5 rounded-xl bg-amber-950/85 hover:bg-amber-900 text-amber-200 border border-amber-400/35 text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer">
+        <span>📜</span><span class="hidden sm:inline">Aturan & Kontrol</span>
+      </button>
+      <button id="btnAudio" class="btn-arcade p-2 rounded-xl bg-amber-950/85 hover:bg-amber-900 text-amber-200 border border-amber-400/35 text-sm cursor-pointer" title="Suara Efek">
+        🔊
+      </button>
+      <button id="btnQuitMatch" class="hidden btn-arcade px-3 py-1.5 rounded-xl bg-red-950/90 hover:bg-red-900 text-red-200 border border-red-400/35 text-xs sm:text-sm font-bold cursor-pointer">
+        Lobby
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN VIEWPORT ==================== -->
+  <main class="relative flex-1 w-full h-full flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+
+    <!-- 1. LOBBY SETUP SCREEN -->
+    <section id="lobbyScreen" class="w-full max-w-5xl bg-stone-950/85 backdrop-blur-xl border border-amber-500/30 rounded-3xl p-4 sm:p-6 shadow-2xl overflow-y-auto max-h-full">
+
+      <!-- Top Lobby Mode Switcher -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-amber-500/20">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-bold tracking-wider uppercase">
+            Permainan Tradisional Indonesia • 2.5D Expressive Rig
+          </span>
+          <h2 class="text-xl sm:text-2xl font-display font-bold text-amber-100 mt-1">
+            Siapkan Jagoan & Pertandingan Kampung!
+          </h2>
+        </div>
+
+        <div class="inline-flex p-1 rounded-2xl bg-black/60 border border-amber-500/30 self-start sm:self-auto shrink-0">
+          <button id="tabSoloMode" class="tab-pill active px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-transparent cursor-pointer flex items-center gap-1.5">
+            <span>🤖</span><span>Main Solo / Lawan AI</span>
+          </button>
+          <button id="tabOnlineMode" class="tab-pill px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-amber-200/80 hover:text-white border border-transparent cursor-pointer flex items-center gap-1.5">
+            <span>🌐</span><span>Mabar Online (Room)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- COMPACT CHARACTER SUMMARY BAR (Shown when Studio is collapsed in Online mode) -->
+      <div id="compactCharSummaryBar" class="hidden mb-4 p-3 rounded-2xl bg-gradient-to-r from-amber-950/70 via-stone-900/90 to-red-950/60 border border-amber-400/35 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl overflow-hidden border border-amber-400/50 bg-stone-900 shrink-0">
+            <canvas id="miniSummaryCharCanvas"></canvas>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="summaryCharName" class="font-display font-bold text-base text-amber-200">Bima</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold">Profil Jagoan Aktif</span>
+            </div>
+            <p id="summaryCharDesc" class="text-xs text-amber-100/75 mt-0.5">Udeng • Batik Parang • Sandal Hijau</p>
+          </div>
+        </div>
+        <button id="btnToggleStudio" class="btn-arcade px-3.5 py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-300/45 text-xs font-bold text-amber-100 cursor-pointer flex items-center gap-1.5">
+          <span>🎨</span><span id="btnToggleStudioLabel">Ubah Kostum & Karakter</span>
+        </button>
+      </div>
+
+      <!-- CHARACTER CREATOR & COSTUME STUDIO -->
+      <div id="characterStudioSection" class="mb-4 bg-gradient-to-br from-amber-950/55 via-stone-900/80 to-red-950/45 p-3.5 sm:p-4 rounded-2xl border border-amber-400/35 shadow-inner">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-base sm:text-lg">🎨</span>
+            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-300">
+              Studio Karakter & Kostum Seragam Tim
+            </h3>
+          </div>
+          <!-- Quick Presets -->
+          <div class="flex flex-wrap items-center gap-1.5" id="charPresetSelector">
+            <button data-preset="jawara" class="btn-arcade px-2.5 py-1 rounded-lg bg-stone-800/90 hover:bg-stone-700 border border-amber-400/30 text-[11px] font-bold text-amber-200 cursor-pointer">⚔️ Jawara</button>
+            <button data-preset="merdeka" class="btn-arcade px-2.5 py-1 rounded-lg bg-stone-800/90 hover:bg-stone-700 border border-amber-400/30 text-[11px] font-bold text-red-300 cursor-pointer">🇮🇩 Anak 17-an</button>
+            <button data-preset="batik" class="btn-arcade px-2.5 py-1 rounded-lg bg-stone-800/90 hover:bg-stone-700 border border-amber-400/30 text-[11px] font-bold text-sky-300 cursor-pointer">🏛️ Juragan Batik</button>
+            <button data-preset="sunda" class="btn-arcade px-2.5 py-1 rounded-lg bg-stone-800/90 hover:bg-stone-700 border border-amber-400/30 text-[11px] font-bold text-emerald-300 cursor-pointer">🌿 Pendekar Sunda</button>
+            <button data-preset="keraton" class="btn-arcade px-2.5 py-1 rounded-lg bg-stone-800/90 hover:bg-stone-700 border border-amber-400/30 text-[11px] font-bold text-pink-300 cursor-pointer">👑 Putri Keraton</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <!-- Left: Live 2.5D Preview Stage + Name & Pose Controls -->
+          <div class="lg:col-span-4 flex flex-col items-center bg-black/45 rounded-2xl p-3 border border-amber-500/20">
+            <div class="relative w-36 h-36 sm:w-40 sm:h-40 rounded-2xl overflow-hidden border-2 border-amber-400/40 bg-stone-900 shadow-lg">
+              <canvas id="charPreviewCanvas"></canvas>
+            </div>
+
+            <!-- Character Name Input -->
+            <div class="w-full mt-2.5 flex items-center gap-1.5">
+              <input
+                id="charNameInput"
+                type="text"
+                maxlength="14"
+                placeholder="Nama Jagoan..."
+                value="Bima"
+                class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-stone-900/95 border border-amber-400/35 text-xs sm:text-sm font-bold text-amber-100 placeholder-amber-200/40 focus:outline-none focus:border-amber-400"
+              />
+              <button id="btnRandomChar" class="btn-arcade px-2.5 py-1.5 rounded-xl bg-amber-600/40 hover:bg-amber-600/60 border border-amber-300/40 text-xs font-bold text-amber-100 cursor-pointer" title="Acak Karakter">
+                🎲 Acak
+              </button>
+            </div>
+
+            <!-- Preview Pose Triggers -->
+            <div class="w-full mt-2 grid grid-cols-2 gap-1.5">
+              <button id="btnPreviewRun" class="btn-arcade py-1 px-2 rounded-lg bg-stone-800 hover:bg-stone-700 border border-amber-400/25 text-[11px] font-bold text-amber-200 cursor-pointer">
+                🏃 Tes Lari
+              </button>
+              <button id="btnPreviewTaunt" class="btn-arcade py-1 px-2 rounded-lg bg-emerald-700/45 hover:bg-emerald-700/65 border border-emerald-300/35 text-[11px] font-bold text-emerald-100 cursor-pointer">
+                😜 Tes Taunt
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Customization Controls -->
+          <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <!-- Headwear -->
+            <div class="bg-black/35 p-2.5 rounded-xl border border-amber-500/15">
+              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-1.5">Penutup Kepala</label>
+              <div class="flex flex-wrap gap-1.5" id="headwearSelector">
+                <button data-headwear="udeng" class="option-card active px-2.5 py-1 rounded-lg text-[11px] font-bold text-amber-100 cursor-pointer">Udeng</button>
+                <button data-headwear="blangkon" class="option-card px-2.5 py-1 rounded-lg text-[11px] font-bold text-amber-100 cursor-pointer">Blangkon</button>
+                <button data-headwear="iket" class="option-card px-2.5 py-1 rounded-lg text-[11px] font-bold text-amber-100 cursor-pointer">Iket Sunda</button>
+                <button data-headwear="songkok" class="option-card px-2.5 py-1 rounded-lg text-[11px] font-bold text-amber-100 cursor-pointer">Songkok</button>
+                <button data-headwear="pita" class="option-card px-2.5 py-1 rounded-lg text-[11px] font-bold text-amber-100 cursor-pointer">Pita / Sanggul</button>
+              </div>
+            </div>
+
+            <!-- Costume / Motif -->
+            <div class="bg-black/35 p-2.5 rounded-xl border border-amber-500/15">
+              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-1.5">Kostum & Motif</label>
+              <div class="flex flex-wrap gap-1.5" id="outfitSelector">
+                <button data-outfit="kaos_kampung" class="option-card active px-2 py-1 rounded-lg text-[11px] font-bold text-amber-100 cursor-pointer">Kaos 17-an</button>
+                <button data-outfit="batik_parang" class="option-card px-2 py-1 rounded-lg text-[11px] font-bold text-amber-100 cursor-pointer">Batik Parang</button>
+                <button data-outfit="batik_kawung" class="option-card px-2 py-1 rounded-lg text-[11px] font-bold text-amber-100 cursor-pointer">Batik Kawung</button>
+                <button data-outfit="surjan_lurik" class="option-card px-2 py-1 rounded-lg text-[11px] font-bold text-amber-100 cursor-pointer">Surjan Lurik</button>
+                <button data-outfit="baju_silat" class="option-card px-2 py-1 rounded-lg text-[11px] font-bold text-amber-100 cursor-pointer">Baju Silat</button>
+                <button data-outfit="kebaya_modern" class="option-card px-2 py-1 rounded-lg text-[11px] font-bold text-amber-100 cursor-pointer">Kebaya</button>
+              </div>
+            </div>
+
+            <!-- Primary Costume Color -->
+            <div class="bg-black/35 p-2.5 rounded-xl border border-amber-500/15">
+              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-1.5">Warna Utama (Mode Solo)</label>
+              <div class="flex flex-wrap items-center gap-2" id="primaryColorSelector"></div>
+            </div>
+
+            <!-- Accent / Sash Color -->
+            <div class="bg-black/35 p-2.5 rounded-xl border border-amber-500/15">
+              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-1.5">Warna Selendang & Motif</label>
+              <div class="flex flex-wrap items-center gap-2" id="accentColorSelector"></div>
+            </div>
+
+            <!-- Skin Tone -->
+            <div class="bg-black/35 p-2.5 rounded-xl border border-amber-500/15">
+              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-1.5">Warna Kulit</label>
+              <div class="flex flex-wrap items-center gap-2" id="skinColorSelector"></div>
+            </div>
+
+            <!-- Sandal Jepit Strap Color -->
+            <div class="bg-black/35 p-2.5 rounded-xl border border-amber-500/15">
+              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-1.5">Tali Sandal Jepit</label>
+              <div class="flex flex-wrap items-center gap-2" id="sandalColorSelector"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SECTION A: SOLO VS AI SETUP ==================== -->
+      <div id="soloLobbySection">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+          <!-- Format Mode -->
+          <div class="bg-black/35 p-4 rounded-2xl border border-amber-500/15">
+            <div class="flex items-center justify-between mb-2.5">
+              <label class="text-xs font-extrabold uppercase tracking-wider text-amber-300">1. Format Dynamic Arena</label>
+              <span id="arenaSpecBadge" class="text-[11px] px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-200 font-semibold">2 Garis • Tanpa Sodor</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2" id="modeSelector">
+              <button data-mode="1" class="option-card active rounded-xl py-2.5 px-2 text-center cursor-pointer">
+                <div class="font-display font-bold text-lg text-amber-200">1v1</div>
+                <div class="text-[10px] text-amber-100/70">Duel Kilat</div>
+              </button>
+              <button data-mode="2" class="option-card rounded-xl py-2.5 px-2 text-center cursor-pointer">
+                <div class="font-display font-bold text-lg text-amber-200">2v2</div>
+                <div class="text-[10px] text-amber-100/70">Duet</div>
+              </button>
+              <button data-mode="3" class="option-card rounded-xl py-2.5 px-2 text-center cursor-pointer">
+                <div class="font-display font-bold text-lg text-amber-200">3v3</div>
+                <div class="text-[10px] text-amber-100/70">+ Sodor</div>
+              </button>
+              <button data-mode="4" class="option-card rounded-xl py-2.5 px-2 text-center cursor-pointer">
+                <div class="font-display font-bold text-lg text-amber-200">4v4</div>
+                <div class="text-[10px] text-amber-100/70">Turnamen</div>
+              </button>
+            </div>
+            <p id="modeDescription" class="text-xs text-amber-100/75 mt-2.5 leading-relaxed">
+              Arena ringkas 2 garis horizontal. Penjaga tunggal dapat melompat antar garis (Shift) untuk menghadang penyerang!
+            </p>
+          </div>
+
+          <!-- Team Role -->
+          <div class="bg-black/35 p-4 rounded-2xl border border-amber-500/15">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2.5">2. Pilih Peran Tim Kamu</label>
+            <div class="grid grid-cols-3 gap-2" id="roleSelector">
+              <button data-role="attacker" class="option-card active rounded-xl p-2.5 text-center cursor-pointer">
+                <div class="text-xl mb-0.5">🏃‍♂️</div>
+                <div class="font-display font-bold text-sm text-red-300">Penyerang</div>
+                <div class="text-[10px] text-amber-100/70">Seragam Tim</div>
+              </button>
+              <button data-role="defender" class="option-card rounded-xl p-2.5 text-center cursor-pointer">
+                <div class="text-xl mb-0.5">🛡️</div>
+                <div class="font-display font-bold text-sm text-sky-300">Penjaga</div>
+                <div class="text-[10px] text-amber-100/70">Seragam Tim</div>
+              </button>
+              <button data-role="swap" class="option-card rounded-xl p-2.5 text-center cursor-pointer">
+                <div class="text-xl mb-0.5">🔄</div>
+                <div class="font-display font-bold text-sm text-emerald-300">Bergantian</div>
+                <div class="text-[10px] text-amber-100/70">2 Babak</div>
+              </button>
+            </div>
+            <p id="roleDescription" class="text-xs text-amber-100/75 mt-2.5 leading-relaxed">
+              Terobos semua garis kapur hingga zona ujung, lalu kembali ke markas awal tanpa tersentuh untuk mencetak poin!
+            </p>
+          </div>
+
+          <!-- AI Difficulty -->
+          <div class="bg-black/35 p-4 rounded-2xl border border-amber-500/15">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2.5">3. Tingkat Kecerdasan AI</label>
+            <div class="grid grid-cols-3 gap-2" id="diffSelector">
+              <button data-diff="santai" class="option-card rounded-xl py-2 px-2 text-center cursor-pointer">
+                <div class="font-display font-bold text-sm text-emerald-300">Santai</div>
+                <div class="text-[10px] text-amber-100/70">Main Sore</div>
+              </button>
+              <button data-diff="cerdik" class="option-card active rounded-xl py-2 px-2 text-center cursor-pointer">
+                <div class="font-display font-bold text-sm text-amber-300">Cerdik</div>
+                <div class="text-[10px] text-amber-100/70">Anak RT</div>
+              </button>
+              <button data-diff="jagoan" class="option-card rounded-xl py-2 px-2 text-center cursor-pointer">
+                <div class="font-display font-bold text-sm text-rose-400">Jagoan</div>
+                <div class="text-[10px] text-amber-100/70">Juara 17-an</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Controls -->
+          <div class="bg-black/35 p-4 rounded-2xl border border-amber-500/15 flex flex-col justify-between">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2">4. Ringkasan Kontrol & Aksi</label>
+            <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-amber-100/85">
+              <div><kbd class="px-1.5 py-0.5 bg-stone-800 rounded border border-amber-400/30 font-mono text-[10px]">WASD / Panah</kbd> Gerak / Zig-Zag</div>
+              <div><kbd class="px-1.5 py-0.5 bg-stone-800 rounded border border-amber-400/30 font-mono text-[10px]">Space</kbd> Dash / Lunge</div>
+              <div><kbd class="px-1.5 py-0.5 bg-stone-800 rounded border border-amber-400/30 font-mono text-[10px]">Z / C / Shift</kbd> Pancing Kiri-Kanan</div>
+              <div><kbd class="px-1.5 py-0.5 bg-stone-800 rounded border border-amber-400/30 font-mono text-[10px]">E</kbd> Taunt / Ejek</div>
+              <div><kbd class="px-1.5 py-0.5 bg-stone-800 rounded border border-amber-400/30 font-mono text-[10px]">Q / Tab</kbd> Ganti Karakter</div>
+              <div class="col-span-2 text-[11px] text-amber-300/90 mt-0.5">
+                <kbd class="px-1.5 py-0.5 bg-stone-800 rounded border border-amber-400/30 font-mono text-[10px]">1</kbd> Pancing! •
+                <kbd class="px-1.5 py-0.5 bg-stone-800 rounded border border-amber-400/30 font-mono text-[10px]">2</kbd> Terobos! •
+                <kbd class="px-1.5 py-0.5 bg-stone-800 rounded border border-amber-400/30 font-mono text-[10px]">3</kbd> Tutup Tengah!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button id="btnStartMatch" class="btn-arcade w-full sm:w-auto px-10 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-red-600 text-white font-display font-bold text-lg sm:text-xl tracking-wide border border-amber-200/50 shadow-xl cursor-pointer">
+            MULAI PERTANDINGAN! 🚩
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== SECTION B: ONLINE MULTIPLAYER LOBBY ==================== -->
+      <div id="onlineLobbySection" class="hidden">
+
+        <!-- B1. ONLINE ENTRY VIEW (BUAT ROOM vs GABUNG ROOM) -->
+        <div id="onlineEntryView" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+          <!-- CARD 1: BUAT ROOM BARU -->
+          <div class="bg-gradient-to-br from-amber-950/50 via-stone-900/85 to-black/75 p-4 sm:p-5 rounded-2xl border-2 border-amber-400/35 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-xl bg-amber-500/25 border border-amber-400/40 flex items-center justify-center text-base">🏠</span>
+                  <div>
+                    <h3 class="font-display font-bold text-lg text-amber-200 leading-tight">Buat Room Baru</h3>
+                    <p class="text-[11px] text-amber-100/70">Jadi Host & undang teman pakai kode 5 digit</p>
+                  </div>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-400/30">HOST</span>
+              </div>
+
+              <!-- Room Name Input -->
+              <div class="mb-3">
+                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-1">Nama Arena / Room</label>
+                <input
+                  id="createRoomNameInput"
+                  type="text"
+                  maxlength="22"
+                  value="Lapangan Kampung Bima"
+                  placeholder="Contoh: Turnamen RT 05"
+                  class="w-full px-3 py-2 rounded-xl bg-stone-950/90 border border-amber-400/35 text-xs sm:text-sm font-bold text-amber-100 focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <!-- Format Selector -->
+              <div class="mb-3">
+                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-1.5">Format Pertandingan</label>
+                <div class="grid grid-cols-4 gap-2" id="onlineFormatSelector">
+                  <button data-mode="1" class="option-card rounded-xl py-2 px-1.5 text-center cursor-pointer">
+                    <div class="font-display font-bold text-base text-amber-200">1v1</div>
+                    <div class="text-[10px] text-amber-100/70">2 Slot</div>
+                  </button>
+                  <button data-mode="2" class="option-card active rounded-xl py-2 px-1.5 text-center cursor-pointer">
+                    <div class="font-display font-bold text-base text-amber-200">2v2</div>
+                    <div class="text-[10px] text-amber-100/70">4 Slot</div>
+                  </button>
+                  <button data-mode="3" class="option-card rounded-xl py-2 px-1.5 text-center cursor-pointer">
+                    <div class="font-display font-bold text-base text-amber-200">3v3</div>
+                    <div class="text-[10px] text-amber-100/70">6 Slot</div>
+                  </button>
+                  <button data-mode="4" class="option-card rounded-xl py-2 px-1.5 text-center cursor-pointer">
+                    <div class="font-display font-bold text-base text-amber-200">4v4</div>
+                    <div class="text-[10px] text-amber-100/70">8 Slot</div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Match Mode & Privacy -->
+              <div class="grid grid-cols-2 gap-2.5 mb-3">
+                <div>
+                  <label class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-1">Sistem Babak</label>
+                  <div class="grid grid-cols-2 gap-1.5" id="onlineRoundsSelector">
+                    <button data-rounds="swap" class="option-card active py-1.5 px-2 rounded-xl text-[11px] font-bold text-emerald-200 cursor-pointer">🔄 2 Babak</button>
+                    <button data-rounds="single" class="option-card py-1.5 px-2 rounded-xl text-[11px] font-bold text-amber-100 cursor-pointer">⚡ 1 Babak</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-1">Privasi Room</label>
+                  <div class="grid grid-cols-2 gap-1.5" id="onlinePrivacySelector">
+                    <button data-privacy="private" class="option-card active py-1.5 px-2 rounded-xl text-[11px] font-bold text-amber-200 cursor-pointer">🔒 Privat</button>
+                    <button data-privacy="public" class="option-card py-1.5 px-2 rounded-xl text-[11px] font-bold text-sky-200 cursor-pointer">🌍 Publik</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Auto-Fill Bot Toggle -->
+              <div class="p-3 rounded-xl bg-black/45 border border-amber-500/20 flex items-center justify-between gap-2 mb-4">
+                <div>
+                  <div class="text-xs font-bold text-amber-100 flex items-center gap-1.5">
+                    <span>🤖 Auto-Fill Bot di Slot Kosong</span>
+                  </div>
+                  <p class="text-[11px] text-amber-100/65">Otomatis isi rekan/lawan AI berkostum Nusantara jika room belum penuh.</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input id="toggleCreateAutoBot" type="checkbox" checked class="sr-only peer">
+                  <div class="w-11 h-6 bg-stone-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                </label>
+              </div>
+            </div>
+
+            <button id="btnCreateRoom" class="btn-arcade w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-red-600 text-white font-display font-bold text-base sm:text-lg border border-amber-200/50 shadow-lg cursor-pointer">
+              BUAT ROOM SEKARANG 🚩
+            </button>
+          </div>
+
+          <!-- CARD 2: GABUNG ROOM (KODE & ROOM PUBLIK) -->
+          <div class="bg-gradient-to-br from-sky-950/40 via-stone-900/85 to-black/75 p-4 sm:p-5 rounded-2xl border-2 border-sky-400/30 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-xl bg-sky-500/25 border border-sky-400/40 flex items-center justify-center text-base">🔑</span>
+                  <div>
+                    <h3 class="font-display font-bold text-lg text-sky-200 leading-tight">Gabung Room</h3>
+                    <p class="text-[11px] text-amber-100/70">Masukkan kode 5 karakter atau pilih arena publik</p>
+                  </div>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-400/30 flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> 3 Aktif
+                </span>
+              </div>
+
+              <!-- 5-Char Room Code Input -->
+              <div class="mb-4">
+                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-sky-300 mb-1.5">Kode Room Privat</label>
+                <div class="flex items-center gap-2">
+                  <input
+                    id="joinRoomCodeInput"
+                    type="text"
+                    maxlength="5"
+                    placeholder="NSR88"
+                    class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-stone-950 border-2 border-sky-400/40 text-center font-display font-bold text-lg tracking-[0.28em] uppercase text-amber-200 placeholder-stone-600 focus:outline-none focus:border-amber-400"
+                  />
+                  <button id="btnPasteRoomCode" class="btn-arcade px-3 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-400/30 text-xs font-bold text-amber-200 cursor-pointer" title="Tempel Kode">
+                    📋 Tempel
+                  </button>
+                  <button id="btnJoinByCode" class="btn-arcade px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white font-display font-bold text-sm border border-sky-200/40 cursor-pointer">
+                    Masuk ➔
+                  </button>
+                </div>
+              </div>
+
+              <!-- Simulated Active Public Rooms -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">Arena Publik Kampung (Klik untuk Gabung)</label>
+                  <button id="btnRefreshPublicRooms" class="text-[11px] text-sky-300 hover:text-sky-200 font-bold cursor-pointer">🔄 Segarkan</button>
+                </div>
+                <div id="publicRoomsList" class="space-y-2">
+                  <!-- Populated dynamically via JS -->
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-amber-100/65">
+              <span>⚡ Sinkronisasi: Host-Authoritative + Prediksi Klien</span>
+              <span class="text-emerald-300 font-bold">Server ID-JKT • 22 ms</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- B2. ONLINE STAGING ROOM (RUANG TUNGGU ROOM) -->
+        <div id="onlineStagingView" class="hidden space-y-3.5">
+
+          <!-- Staging Header Bar -->
+          <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-stone-900 via-amber-950/60 to-stone-900 border-2 border-amber-400/40 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <button id="btnLeaveStagingRoom" class="btn-arcade px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amber-400/30 text-xs font-bold text-amber-200 cursor-pointer">
+                ⬅ Keluar Room
+              </button>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 id="stagingRoomTitle" class="font-display font-bold text-base sm:text-lg text-white">Lapangan Kampung Bima</h3>
+                  <span id="stagingFormatPill" class="px-2 py-0.5 rounded-lg bg-amber-500/25 border border-amber-400/40 text-amber-200 text-[11px] font-bold">2v2 • 2 Babak</span>
+                  <span id="stagingPrivacyPill" class="px-2 py-0.5 rounded-lg bg-stone-800 border border-white/15 text-amber-100/80 text-[11px] font-semibold">🔒 Privat</span>
+                </div>
+                <div class="flex items-center gap-3 mt-1 text-xs text-amber-100/75">
+                  <span id="stagingRoleBadge" class="text-amber-300 font-bold">👑 Kamu adalah Host Room</span>
+                  <span>•</span>
+                  <span class="text-emerald-300 font-bold flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Ping: <span id="stagingPingLabel">24 ms</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Room Code Box & Copy Buttons -->
+            <div class="flex flex-wrap items-center gap-2 bg-black/55 px-3 py-2 rounded-2xl border border-amber-400/35">
+              <div class="pr-2 border-r border-amber-500/25">
+                <div class="text-[9px] uppercase tracking-widest text-amber-300/80 font-extrabold">Kode Room</div>
+                <div id="stagingRoomCodeText" class="font-display font-bold text-lg sm:text-xl tracking-[0.2em] text-amber-300 leading-none">NSR88</div>
+              </div>
+              <button id="btnCopyRoomCode" class="btn-arcade px-2.5 py-1.5 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-300/40 text-xs font-bold text-amber-100 cursor-pointer">
+                📋 Salin Kode
+              </button>
+              <button id="btnCopyInviteLink" class="btn-arcade px-2.5 py-1.5 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-300/40 text-xs font-bold text-sky-100 cursor-pointer">
+                🔗 Salin Link
+              </button>
+            </div>
+          </div>
+
+          <!-- Host & Simulation Toolbar -->
+          <div class="p-3 rounded-2xl bg-black/45 border border-amber-500/20 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-3">
+              <!-- Auto-Fill Bot Live Switch -->
+              <label class="inline-flex items-center gap-2 cursor-pointer bg-stone-900/90 px-3 py-1.5 rounded-xl border border-amber-400/25">
+                <input id="stagingAutoBotCheckbox" type="checkbox" checked class="sr-only peer">
+                <div class="w-9 h-5 bg-stone-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute relative after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                <span class="text-xs font-bold text-amber-100">🤖 Auto-Fill Bot</span>
+              </label>
+
+              <!-- Simulate Friend Joining Button (for interactive prototype testing) -->
+              <button id="btnSimulateFriendJoin" class="btn-arcade px-3 py-1.5 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-400/40 text-xs font-bold text-emerald-200 cursor-pointer">
+                + Simulasi Teman Masuk
+              </button>
+
+              <button id="btnSwitchMyTeam" class="btn-arcade px-3 py-1.5 rounded-xl bg-amber-600/30 hover:bg-amber-600/50 border border-amber-400/40 text-xs font-bold text-amber-200 cursor-pointer">
+                🔄 Pindah Tim
+              </button>
+            </div>
+
+            <div class="text-[11px] text-amber-200/80 font-semibold">
+              Seragam warna tim otomatis menyesuaikan Merah vs Biru agar jelas di arena!
+            </div>
+          </div>
+
+          <!-- TWO-COLUMN TEAM ROSTER BOARD -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+
+            <!-- TEAM RED (PENYERANG BABAK 1) -->
+            <div class="rounded-2xl bg-gradient-to-b from-red-950/55 to-stone-950/85 border-2 border-red-500/40 p-3.5">
+              <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-red-500/25">
+                <div class="flex items-center gap-2">
+                  <span class="w-3.5 h-3.5 rounded-full bg-red-500 ring-2 ring-white"></span>
+                  <div>
+                    <h4 class="font-display font-bold text-base text-red-200 leading-none">TIM MERAH</h4>
+                    <span class="text-[11px] text-red-300/80 font-semibold">🏃‍♂️ Penyerang Babak 1</span>
+                  </div>
+                </div>
+                <span id="redTeamCountBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-200 border border-red-400/30">1 / 2 Pemain</span>
+              </div>
+
+              <div id="redTeamSlotsContainer" class="space-y-2">
+                <!-- Dynamic Slot Cards rendered via JS -->
+              </div>
+            </div>
+
+            <!-- TEAM BLUE (PENJAGA BABAK 1) -->
+            <div class="rounded-2xl bg-gradient-to-b from-sky-950/55 to-stone-950/85 border-2 border-sky-500/40 p-3.5">
+              <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-sky-500/25">
+                <div class="flex items-center gap-2">
+                  <span class="w-3.5 h-3.5 rounded-full bg-sky-500 ring-2 ring-amber-300"></span>
+                  <div>
+                    <h4 class="font-display font-bold text-base text-sky-200 leading-none">TIM BIRU</h4>
+                    <span class="text-[11px] text-sky-300/80 font-semibold">🛡️ Penjaga Babak 1</span>
+                  </div>
+                </div>
+                <span id="blueTeamCountBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30">0 / 2 Pemain</span>
+              </div>
+
+              <div id="blueTeamSlotsContainer" class="space-y-2">
+                <!-- Dynamic Slot Cards rendered via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- QUICK PRE-MATCH CHAT / EMOTE STRIP -->
+          <div class="p-3 rounded-2xl bg-black/45 border border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xs font-extrabold text-amber-300 shrink-0">💬 Obrolan Room:</span>
+              <div id="stagingChatFeed" class="text-xs text-amber-100/90 truncate">
+                <span class="text-amber-300 font-bold">Sistem:</span> Selamat datang di Ruang Tunggu! Atur tim lalu mulai pertandingan.
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0" id="quickChatButtons">
+              <button data-chat="Ayo gas! 🔥" class="btn-arcade px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 border border-amber-400/25 text-[11px] font-bold text-amber-100 cursor-pointer">Ayo gas! 🔥</button>
+              <button data-chat="Jangan curang ya! 👀" class="btn-arcade px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 border border-amber-400/25 text-[11px] font-bold text-amber-100 cursor-pointer">Jangan curang ya! 👀</button>
+              <button data-chat="Siap bantai! ⚡" class="btn-arcade px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 border border-amber-400/25 text-[11px] font-bold text-amber-100 cursor-pointer">Siap bantai! ⚡</button>
+              <button data-chat="Tunggu bentar ✋" class="btn-arcade px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 border border-amber-400/25 text-[11px] font-bold text-amber-100 cursor-pointer">Tunggu bentar ✋</button>
+            </div>
+          </div>
+
+          <!-- STAGING BOTTOM ACTION BAR -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+            <button id="btnToggleReady" class="btn-arcade w-full sm:w-auto px-6 py-3 rounded-2xl bg-emerald-600/35 hover:bg-emerald-600/55 border border-emerald-300/50 text-emerald-100 font-display font-bold text-base cursor-pointer">
+              Status: SIAP MAIN ✓
+            </button>
+            <button id="btnStartOnlineMatch" class="btn-arcade w-full sm:w-auto px-10 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-red-600 text-white font-display font-bold text-lg sm:text-xl tracking-wide border border-amber-200/50 shadow-xl cursor-pointer">
+              MULAI PERTANDINGAN ONLINE! 🚩
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. GAMEPLAY ARENA CONTAINER -->
+    <section id="gameScreen" class="hidden w-full h-full flex flex-col items-center justify-center gap-2">
+      <div id="canvasWrapper" class="relative w-full flex-1 max-w-5xl flex items-center justify-center overflow-hidden rounded-2xl border-2 border-amber-500/40 shadow-2xl bg-stone-900">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Online Room Badge Overlay in Match -->
+        <div id="inGameOnlineBadge" class="hidden absolute top-3 left-3 px-2.5 py-1 rounded-xl bg-stone-950/85 border border-amber-400/40 text-[11px] font-bold text-amber-200 flex items-center gap-2 backdrop-blur-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>ROOM <span id="inGameRoomCode" class="text-amber-400 font-mono">NSR88</span></span>
+          <span class="text-emerald-300">24ms</span>
+        </div>
+
+        <!-- Round Start / Half Time Banner -->
+        <div id="arenaBanner" class="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/45 backdrop-blur-[2px] transition-opacity duration-300 opacity-0">
+          <div class="text-center px-6 py-4 rounded-3xl bg-stone-950/90 border-2 border-amber-400 shadow-2xl transform scale-95 transition-transform duration-300" id="arenaBannerCard">
+            <div id="bannerSub" class="text-xs font-extrabold uppercase tracking-widest text-amber-400">Babak 1</div>
+            <div id="bannerTitle" class="text-2xl sm:text-4xl font-display font-bold text-white mt-0.5">SIAP... MULAI!</div>
+            <div id="bannerDesc" class="text-xs sm:text-sm text-amber-100/80 mt-1">Kamu bermain sebagai Tim Penyerang</div>
+          </div>
+        </div>
+
+        <!-- Mobile / Touch Overlay -->
+        <div id="mobileControls" class="sm:hidden absolute bottom-3 inset-x-3 flex items-end justify-between pointer-events-none z-10">
+          <div id="touchJoystickZone" class="pointer-events-auto w-28 h-28 rounded-full bg-black/45 border border-amber-300/35 relative flex items-center justify-center backdrop-blur-sm">
+            <div id="touchJoystickKnob" class="w-11 h-11 rounded-full bg-amber-400/85 border-2 border-white shadow-lg"></div>
+          </div>
+
+          <div class="pointer-events-auto flex flex-col gap-2 items-end">
+            <div class="flex gap-2">
+              <button id="btnTouchSwitch" class="px-3 py-2 rounded-xl bg-stone-900/85 border border-amber-300/40 text-xs font-bold text-amber-200 active:scale-95">Ganti (Q)</button>
+              <button id="btnTouchPing" class="px-3 py-2 rounded-xl bg-stone-900/85 border border-amber-300/40 text-xs font-bold text-amber-200 active:scale-95">Komando</button>
+            </div>
+            <div class="flex gap-1.5 items-end">
+              <button id="btnTouchTaunt" class="w-11 h-13 rounded-2xl bg-emerald-600/90 border-2 border-emerald-200 text-[10px] font-display font-bold text-white shadow-lg active:scale-95">TAUNT</button>
+              <button id="btnTouchBaitLeft" class="w-12 h-14 rounded-2xl bg-amber-600/90 border-2 border-amber-200 text-[10px] font-display font-bold text-white shadow-lg active:scale-95 leading-tight">⬅<br>TIPU</button>
+              <button id="btnTouchBaitRight" class="w-12 h-14 rounded-2xl bg-amber-600/90 border-2 border-amber-200 text-[10px] font-display font-bold text-white shadow-lg active:scale-95 leading-tight">➡<br>TIPU</button>
+              <button id="btnTouchDash" class="w-15 h-15 rounded-2xl bg-red-600/90 border-2 border-white text-xs font-display font-bold text-white shadow-lg active:scale-95">DASH</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Tactical Bar -->
+      <div class="w-full max-w-5xl flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-stone-950/85 border border-amber-500/25 text-xs">
+        <div class="flex items-center gap-2 sm:gap-3">
+          <span id="roleIndicatorPill" class="px-2.5 py-1 rounded-lg bg-red-600/30 border border-red-400/40 text-red-200 font-bold">
+            🏃‍♂️ Tim Penyerang
+          </span>
+          <span id="activePlayerLabel" class="text-amber-100/85 font-semibold hidden sm:inline">
+            Kendali: Bima
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button onclick="triggerBait(-1)" class="btn-arcade px-2.5 py-1 rounded-lg bg-amber-600/35 hover:bg-amber-600/55 border border-amber-300/40 text-amber-100 font-bold flex items-center gap-1 cursor-pointer">
+            <span class="text-[10px] px-1 bg-black/30 rounded font-mono">Z</span> ⬅ Pancing Kiri
+          </button>
+          <button onclick="triggerBait(1)" class="btn-arcade px-2.5 py-1 rounded-lg bg-amber-600/35 hover:bg-amber-600/55 border border-amber-300/40 text-amber-100 font-bold flex items-center gap-1 cursor-pointer">
+            <span class="text-[10px] px-1 bg-black/30 rounded font-mono">C</span> Pancing Kanan ➡
+          </button>
+          <button onclick="triggerQuickPing(1)" class="btn-arcade px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 border border-amber-400/30 text-amber-200 font-semibold flex items-center gap-1 cursor-pointer">
+            <span class="text-[10px] px-1 bg-amber-500/20 rounded font-mono">1</span> Pancing Tim!
+          </button>
+          <button onclick="triggerQuickPing(2)" class="btn-arcade px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 border border-amber-400/30 text-amber-200 font-semibold flex items-center gap-1 cursor-pointer">
+            <span class="text-[10px] px-1 bg-amber-500/20 rounded font-mono">2</span> Terobos!
+          </button>
+          <button onclick="triggerQuickPing(3)" class="btn-arcade px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 border border-amber-400/30 text-amber-200 font-semibold flex items-center gap-1 cursor-pointer">
+            <span class="text-[10px] px-1 bg-amber-500/20 rounded font-mono">3</span> Tutup Tengah!
+          </button>
+          <button onclick="triggerTaunt()" class="btn-arcade px-2.5 py-1 rounded-lg bg-emerald-600/35 hover:bg-emerald-600/55 border border-emerald-300/40 text-emerald-100 font-bold flex items-center gap-1 cursor-pointer">
+            <span class="text-[10px] px-1 bg-black/30 rounded font-mono">E</span> Taunt
+          </button>
+          <button id="btnSwitchCharBar" onclick="switchControlledPlayer()" class="btn-arcade px-2.5 py-1 rounded-lg bg-amber-600/35 hover:bg-amber-600/55 border border-amber-300/40 text-amber-100 font-bold flex items-center gap-1 cursor-pointer">
+            <span class="text-[10px] px-1 bg-black/30 rounded font-mono">Q</span> Ganti Rekan
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. RESULT MODAL -->
+    <section id="resultModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+      <div class="w-full max-w-md bg-stone-950 border-2 border-amber-400/60 rounded-3xl p-6 text-center shadow-2xl">
+        <div id="resultEmoji" class="text-5xl mb-2">🏆</div>
+        <div class="text-xs font-extrabold uppercase tracking-widest text-amber-400">Pertandingan Selesai</div>
+        <h3 id="resultHeadline" class="text-2xl sm:text-3xl font-display font-bold text-white mt-1">Tim Kamu Menang!</h3>
+        <p id="resultSubtext" class="text-xs sm:text-sm text-amber-100/75 mt-1">Permainan lincah khas jagoan kampung!</p>
+
+        <div class="my-5 grid grid-cols-2 gap-3 bg-black/40 p-4 rounded-2xl border border-amber-500/20">
+          <div>
+            <div class="text-xs text-red-300 font-bold uppercase" id="resLabelA">Skor Kamu</div>
+            <div class="text-3xl font-display font-bold text-white mt-1" id="resScoreA">0</div>
+          </div>
+          <div class="border-l border-amber-500/20">
+            <div class="text-xs text-sky-300 font-bold uppercase" id="resLabelB">Skor Lawan</div>
+            <div class="text-3xl font-display font-bold text-white mt-1" id="resScoreB">0</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <button id="btnPlayAgain" class="btn-arcade flex-1 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-red-600 text-white font-display font-bold text-base border border-amber-200/40 cursor-pointer">
+            Main Lagi 🔄
+          </button>
+          <button id="btnReturnStagingRoom" class="hidden btn-arcade flex-1 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-display font-bold text-base border border-sky-200/40 cursor-pointer">
+            Ke Room 🌐
+          </button>
+          <button id="btnBackLobby" class="btn-arcade flex-1 py-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-100 font-display font-bold text-base border border-amber-400/30 cursor-pointer">
+            Ke Lobby 🏠
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. RULES MODAL -->
+    <section id="rulesModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+      <div class="w-full max-w-lg bg-stone-950 border border-amber-400/50 rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[88vh] overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-amber-500/20 pb-3 mb-4">
+          <h3 class="text-xl font-display font-bold text-amber-300">📜 Cara Bermain Gobak Sodor</h3>
+          <button id="btnCloseRules" class="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-200 font-bold cursor-pointer">✕</button>
+        </div>
+
+        <div class="space-y-3 text-xs sm:text-sm text-amber-100/85 leading-relaxed">
+          <div class="p-3 rounded-xl bg-red-950/40 border border-red-400/25">
+            <div class="font-bold text-red-300 mb-1">🏃‍♂️ Tim Penyerang (Tim Merah Babak 1)</div>
+            <p>Mulai dari <b>Markas Bawah</b>, terobos semua garis kapur menuju <b>Zona Ujung Atas</b> hingga muncul lencana <span class="px-1.5 py-0.5 bg-emerald-500/30 text-emerald-200 rounded font-bold">BALIK!</span>, lalu kembali ke Markas Bawah tanpa tersentuh untuk meraih <b>+1 Poin</b>.</p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-sky-950/40 border border-sky-400/25">
+            <div class="font-bold text-sky-300 mb-1">🛡️ Tim Penjaga (Tim Biru Babak 1)</div>
+            <p>Pasang kuda-kuda di sepanjang garis kapur tugasmu dan sentuh penyerang yang melintas. Tekan <b>Space</b> untuk melakukan <i>Lunge</i> (terjangan hadang), tekan <b>Z / C</b> untuk <i>Pancing Kiri / Kanan</i>, atau tekan <b>Shift</b> di mode <b>1v1</b> untuk melompat pindah garis!</p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-amber-950/40 border border-amber-400/25">
+            <div class="font-bold text-amber-300 mb-1">🌐 Mode Mabar Online (Room)</div>
+            <p>Buat Room untuk mendapatkan <b>Kode 5 Karakter</b> atau gabung ke arena publik. Setiap pemain tetap memakai wajah, penutup kepala, dan motif batik/baju kustomnya dengan warna seragam <b>Tim Merah vs Tim Biru</b>. Aktifkan <b>Auto-Fill Bot</b> agar slot kosong langsung diisi rekan/lawan AI!</p>
+          </div>
+        </div>
+
+        <button id="btnGotItRules" class="btn-arcade w-full mt-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-display font-bold text-base cursor-pointer">
+          Siap Bermain!
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * GOBAK SODOR: NUSANTARA ARENA — ONLINE & SOLO EDITION
+     * - Full Online Multiplayer Lobby UI (Buat Room, Gabung Room, Staging Room)
+     * - Live 2.5D Animated Roster Previews with Team Uniform Color Adaptation
+     * - Auto-Fill Bot Toggle & Simulated Friend Join for Immediate Testing
+     * - Complete 2.5D Articulated Character Rig & Tactile Gobak Sodor Gameplay
+     * ============================================================================
+     */
+
+    // -------------------- PROCEDURAL WEB AUDIO ENGINE --------------------
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      playTone(freq, type = 'sine', duration = 0.15, vol = 0.15, slideTo = null) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      playFootstep(isDash = false) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        const baseFreq = isDash ? 150 + Math.random() * 35 : 105 + Math.random() * 25;
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.055);
+
+        gain.gain.setValueAtTime(isDash ? 0.08 : 0.045, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      }
+
+      playDash() { this.playTone(210, 'triangle', 0.18, 0.2, 580); }
+      playFeint() {
+        this.playTone(490, 'sine', 0.08, 0.15, 290);
+        setTimeout(() => this.playTone(580, 'sine', 0.11, 0.15, 740), 60);
+      }
+      playTaunt(isAttacker = true) {
+        if (isAttacker) {
+          this.playTone(587.33, 'triangle', 0.09, 0.15, 783.99);
+          setTimeout(() => this.playTone(659.25, 'triangle', 0.09, 0.15, 523.25), 95);
+          setTimeout(() => this.playTone(783.99, 'triangle', 0.14, 0.16, 987.77), 190);
+        } else {
+          this.playTone(150, 'triangle', 0.1, 0.2, 85);
+          setTimeout(() => this.playTone(135, 'triangle', 0.14, 0.22, 70), 120);
+        }
+      }
+      playLunge() { this.playTone(180, 'sawtooth', 0.16, 0.15, 360); }
+      playJump() { this.playTone(260, 'sine', 0.22, 0.16, 620); }
+      playNearMiss() { this.playTone(620, 'sine', 0.14, 0.12, 480); }
+      playTag() { this.playTone(165, 'sawtooth', 0.26, 0.24, 52); }
+      playTurnaround() {
+        this.playTone(523.25, 'triangle', 0.14, 0.16);
+        setTimeout(() => this.playTone(659.25, 'triangle', 0.18, 0.16), 80);
+      }
+      playScore(isCleanSweep = false) {
+        const notes = isCleanSweep ? [523.25, 587.33, 783.99, 880.0, 1046.5] : [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => setTimeout(() => this.playTone(n, 'triangle', 0.24, 0.2), i * 80));
+      }
+      playWhistle() {
+        this.playTone(2650, 'sine', 0.18, 0.12, 2480);
+        setTimeout(() => this.playTone(2580, 'sine', 0.32, 0.14, 2780), 205);
+      }
+      playPing() { this.playTone(784, 'sine', 0.1, 0.12, 987); }
+      playJoin() {
+        this.playTone(523.25, 'sine', 0.09, 0.13);
+        setTimeout(() => this.playTone(659.25, 'sine', 0.12, 0.14), 75);
+      }
+      playTick() { this.playTone(392, 'triangle', 0.07, 0.08); }
+    }
+
+    const sfx = new SoundEngine();
+
+    // -------------------- GAME & LOBBY CONSTANTS --------------------
+    const MODE_CONFIGS = {
+      1: {
+        label: '1v1',
+        spec: '2 Garis • Tanpa Sodor',
+        desc: 'Arena ringkas 2 garis horizontal. Penjaga tunggal dapat melompat antar garis (Shift) untuk menghadang penyerang!',
+        horizLines: 2,
+        hasSodor: false,
+        arenaRatioW: 0.56,
+        arenaRatioH: 0.84,
+        roundDuration: 55
+      },
+      2: {
+        label: '2v2',
+        spec: '2 Garis • 2 Penjaga',
+        desc: 'Arena sedang dengan penjaga garis depan & belakang. Gunakan perintah Pancing! (1) untuk memecah fokus penjaga!',
+        horizLines: 2,
+        hasSodor: false,
+        arenaRatioW: 0.68,
+        arenaRatioH: 0.86,
+        roundDuration: 65
+      },
+      3: {
+        label: '3v3',
+        spec: '2 Garis + 1 Sodor Tengah',
+        desc: 'Garis tengah vertikal (Sodor) aktif membelah lapangan! Atur ritme terobosan melewati penjaga tengah.',
+        horizLines: 2,
+        hasSodor: true,
+        arenaRatioW: 0.80,
+        arenaRatioH: 0.88,
+        roundDuration: 75
+      },
+      4: {
+        label: '4v4',
+        spec: '3 Garis + 1 Sodor Turnamen',
+        desc: 'Format turnamen kampung penuh! 3 garis horizontal + 1 penjaga sodor tengah dengan tensi tinggi.',
+        horizLines: 3,
+        hasSodor: true,
+        arenaRatioW: 0.90,
+        arenaRatioH: 0.90,
+        roundDuration: 85
+      }
+    };
+
+    const DIFFICULTY_PARAMS = {
+      santai: { aiSpeedMult: 0.78, reactionDelay: 0.34, lungeChance: 0.16, feintSusceptibility: 0.95 },
+      cerdik: { aiSpeedMult: 0.94, reactionDelay: 0.18, lungeChance: 0.40, feintSusceptibility: 0.72 },
+      jagoan: { aiSpeedMult: 1.08, reactionDelay: 0.08, lungeChance: 0.66, feintSusceptibility: 0.45 }
+    };
+
+    const CUSTOM_PALETTES = {
+      skin: [
+        { id: 'langsat', label: 'Kuning Langsat', hex: '#fde0b2' },
+        { id: 'sawo_cerah', label: 'Sawo Cerah', hex: '#fdba74' },
+        { id: 'sawo_klasik', label: 'Sawo Matang', hex: '#e09154' },
+        { id: 'cokelat', label: 'Cokelat Eksotis', hex: '#b86b35' },
+        { id: 'gelap', label: 'Gelap Manis', hex: '#7c4321' }
+      ],
+      primary: [
+        { id: 'merah', label: 'Merah Merdeka', hex: '#dc2626' },
+        { id: 'biru', label: 'Biru Samudra', hex: '#0284c7' },
+        { id: 'hijau', label: 'Hijau Zamrud', hex: '#059669' },
+        { id: 'kunyit', label: 'Kuning Kunyit', hex: '#d97706' },
+        { id: 'ungu', label: 'Ungu Keraton', hex: '#7c3aed' },
+        { id: 'hitam', label: 'Hitam Pendekar', hex: '#1e293b' },
+        { id: 'sogan', label: 'Cokelat Sogan', hex: '#78350f' },
+        { id: 'melati', label: 'Merah Melati', hex: '#e11d48' }
+      ],
+      accent: [
+        { id: 'putih', label: 'Putih Suci', hex: '#ffffff' },
+        { id: 'emas', label: 'Emas Keraton', hex: '#fbbf24' },
+        { id: 'merah', label: 'Merah Cabai', hex: '#ef4444' },
+        { id: 'tosca', label: 'Tosca Pantai', hex: '#14b8a6' },
+        { id: 'oranye', label: 'Oranye Senja', hex: '#f97316' },
+        { id: 'hitam', label: 'Hitam Arang', hex: '#0f172a' }
+      ],
+      sandal: [
+        { id: 'hijau_swallow', label: 'Hijau Klasik', hex: '#16a34a' },
+        { id: 'biru_swallow', label: 'Biru Klasik', hex: '#0284c7' },
+        { id: 'merah_swallow', label: 'Merah', hex: '#dc2626' },
+        { id: 'kuning_swallow', label: 'Kuning', hex: '#eab308' },
+        { id: 'ungu_swallow', label: 'Ungu', hex: '#9333ea' }
+      ]
+    };
+
+    const HEADWEAR_LABELS = {
+      udeng: 'Udeng',
+      blangkon: 'Blangkon',
+      iket: 'Iket Sunda',
+      songkok: 'Songkok',
+      pita: 'Pita / Sanggul'
+    };
+
+    const OUTFIT_LABELS = {
+      kaos_kampung: 'Kaos 17-an',
+      batik_parang: 'Batik Parang',
+      batik_kawung: 'Batik Kawung',
+      surjan_lurik: 'Surjan Lurik',
+      baju_silat: 'Baju Silat',
+      kebaya_modern: 'Kebaya'
+    };
+
+    const CHARACTER_PRESETS = {
+      jawara: { name: 'Bima', skin: '#e09154', headwear: 'udeng', outfit: 'baju_silat', primaryColor: '#1e293b', accentColor: '#fbbf24', sandalColor: '#dc2626' },
+      merdeka: { name: 'Raka', skin: '#fdba74', headwear: 'udeng', outfit: 'kaos_kampung', primaryColor: '#dc2626', accentColor: '#ffffff', sandalColor: '#16a34a' },
+      batik: { name: 'Bagas', skin: '#fde0b2', headwear: 'blangkon', outfit: 'batik_parang', primaryColor: '#0284c7', accentColor: '#fbbf24', sandalColor: '#0284c7' },
+      sunda: { name: 'Galuh', skin: '#e09154', headwear: 'iket', outfit: 'surjan_lurik', primaryColor: '#78350f', accentColor: '#fbbf24', sandalColor: '#16a34a' },
+      keraton: { name: 'Laras', skin: '#fde0b2', headwear: 'pita', outfit: 'kebaya_modern', primaryColor: '#7c3aed', accentColor: '#fbbf24', sandalColor: '#9333ea' }
+    };
+
+    const RANDOM_HERO_NAMES = ['Bima', 'Sari', 'Raka', 'Laras', 'Bagas', 'Nadia', 'Galuh', 'Wira', 'Sekar', 'Bayu', 'Intan', 'Dimas'];
+    const BOT_NAMES = ['Bot Jaka', 'Bot Dewi', 'Bot Surya', 'Bot Citra', 'Bot Arjuna', 'Bot Ratna', 'Bot Pandu', 'Bot Melati'];
+    const FRIEND_NAMES = ['Nadia_JKT', 'Rizky99', 'Sari_BDG', 'Dimas_YK', 'Putri_SBY', 'Bayu_MLG'];
+
+    const SAMPLE_PUBLIC_ROOMS = [
+      {
+        code: 'RT05A',
+        name: 'Lapangan RT 05',
+        hostName: 'Raka',
+        format: 2,
+        rounds: 'swap',
+        privacy: 'public',
+        ping: '19 ms',
+        autoFillBot: true,
+        presetMembers: [
+          { name: 'Raka', team: 'red', isHost: true, isHuman: true, isBot: false, ready: true, appearance: CHARACTER_PRESETS.merdeka },
+          { name: 'Laras', team: 'blue', isHost: false, isHuman: true, isBot: false, ready: true, appearance: CHARACTER_PRESETS.keraton }
+        ]
+      },
+      {
+        code: 'MER17',
+        name: 'Turnamen 17-an',
+        hostName: 'Bagas',
+        format: 3,
+        rounds: 'swap',
+        privacy: 'public',
+        ping: '26 ms',
+        autoFillBot: true,
+        presetMembers: [
+          { name: 'Bagas', team: 'red', isHost: true, isHuman: true, isBot: false, ready: true, appearance: CHARACTER_PRESETS.batik },
+          { name: 'Galuh', team: 'red', isHost: false, isHuman: true, isBot: false, ready: true, appearance: CHARACTER_PRESETS.sunda },
+          { name: 'Wira', team: 'blue', isHost: false, isHuman: true, isBot: false, ready: true, appearance: CHARACTER_PRESETS.jawara }
+        ]
+      },
+      {
+        code: 'SORE1',
+        name: 'Duel Santai Sore',
+        hostName: 'Sari',
+        format: 1,
+        rounds: 'single',
+        privacy: 'public',
+        ping: '15 ms',
+        autoFillBot: false,
+        presetMembers: [
+          { name: 'Sari', team: 'red', isHost: true, isHuman: true, isBot: false, ready: true, appearance: CHARACTER_PRESETS.keraton }
+        ]
+      }
+    ];
+
+    const state = {
+      screen: 'lobby',
+      lobbyTab: 'solo', // 'solo' | 'online'
+      studioExpandedInOnline: false,
+
+      // Solo config
+      teamSize: 1,
+      selectedRole: 'attacker',
+      difficulty: 'cerdik',
+
+      // Create Room draft config
+      onlineDraft: {
+        format: 2,
+        rounds: 'swap',
+        privacy: 'private',
+        autoFillBot: true
+      },
+
+      // Active Online Room State (null when in Solo mode)
+      onlineRoom: null,
+      stagingRigs: {},
+
+      customCharacter: {
+        name: 'Bima',
+        skin: '#fdba74',
+        headwear: 'udeng',
+        outfit: 'batik_parang',
+        primaryColor: '#dc2626',
+        accentColor: '#fbbf24',
+        sandalColor: '#16a34a'
+      },
+      previewEntity: null,
+      miniSummaryEntity: null,
+      previewRunMode: false,
+
+      half: 1,
+      totalHalves: 1,
+      humanSide: 'attacker',
+      humanTeamColor: 'red', // 'red' | 'blue'
+      playerScore: 0,
+      aiScore: 0,
+      timeLeft: 60,
+      lastSecondTick: 60,
+      pausedBannerTimer: 0,
+      hitStopTimer: 0,
+      slowMoTimer: 0,
+
+      activePing: null,
+
+      arena: { x: 0, y: 0, w: 600, h: 480, topZoneH: 56, botZoneH: 56, playTop: 56, playBot: 424, lines: [] },
+      attackers: [],
+      defenders: [],
+      controlledIndex: 0,
+      particles: [],
+      afterimages: [],
+      speedLines: [],
+      tagRings: [],
+      floatingTexts: [],
+      decorations: [],
+      courtPebbles: []
+    };
+
+    const TAUNT_LINES_ATTACKER = ['Weee! Sini!', 'Eits, gak kena!', 'Kejar nih!', 'Kosong tuh!', 'Ayo maju!'];
+    const TAUNT_LINES_DEFENDER = ['Sini lewat!', 'Tembok baja!', 'Gak bakal lolos!', 'Coba terobos!'];
+
+    // -------------------- TOAST & CLIPBOARD HELPERS --------------------
+    let toastTimeout = null;
+    function showToast(text, icon = '✨') {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = text;
+      document.getElementById('toastIcon').textContent = icon;
+      banner.classList.remove('opacity-0', '-translate-y-2');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('opacity-0', '-translate-y-2');
+        banner.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function copyTextFallback(str, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = str;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, '📋');
+        sfx.playPing();
+      } catch (e) {
+        showToast('Kode: ' + str, '🔑');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // -------------------- PERSISTENCE & UNIFORM ADAPTATION --------------------
+    function saveCustomCharacter() {
+      try {
+        localStorage.setItem('gobak_sodor_char_v1', JSON.stringify(state.customCharacter));
+      } catch (e) {}
+      updateCompactCharacterSummary();
+      if (state.onlineRoom) {
+        const me = state.onlineRoom.members.find((m) => m.isLocalUser);
+        if (me) {
+          me.name = state.customCharacter.name || 'Bima';
+          me.appearance = { ...state.customCharacter };
+          renderStagingRoomUI();
+        }
+      }
+    }
+
+    function loadCustomCharacter() {
+      try {
+        const raw = localStorage.getItem('gobak_sodor_char_v1');
+        if (raw) {
+          Object.assign(state.customCharacter, JSON.parse(raw));
+        }
+      } catch (e) {}
+    }
+
+    function generateRandomNusantaraAppearance(namePool) {
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      const headKeys = ['udeng', 'blangkon', 'iket', 'songkok', 'pita'];
+      const outfitKeys = ['kaos_kampung', 'batik_parang', 'batik_kawung', 'surjan_lurik', 'baju_silat', 'kebaya_modern'];
+      return {
+        name: pick(namePool),
+        skin: pick(CUSTOM_PALETTES.skin).hex,
+        headwear: pick(headKeys),
+        outfit: pick(outfitKeys),
+        primaryColor: pick(CUSTOM_PALETTES.primary).hex,
+        accentColor: pick(CUSTOM_PALETTES.accent).hex,
+        sandalColor: pick(CUSTOM_PALETTES.sandal).hex
+      };
+    }
+
+    // Adapts a player's custom character to Team Red or Team Blue uniform color while preserving face, headwear, and motif
+    function adaptAppearanceToTeamColor(baseAppearance, teamColor) {
+      const isRed = teamColor === 'red';
+      return {
+        ...baseAppearance,
+        primaryColor: isRed ? '#dc2626' : '#0284c7',
+        accentColor: isRed ? '#fef08a' : '#ffffff'
+      };
+    }
+
+    function getTeamUniform(role) {
+      if (role === state.humanSide) {
+        return {
+          name: state.customCharacter.name || 'Bima',
+          skin: state.customCharacter.skin || '#fdba74',
+          headwear: state.customCharacter.headwear || 'udeng',
+          outfit: state.customCharacter.outfit || 'kaos_kampung',
+          primaryColor: state.customCharacter.primaryColor || '#dc2626',
+          accentColor: state.customCharacter.accentColor || '#ffffff',
+          sandalColor: state.customCharacter.sandalColor || '#16a34a'
+        };
+      }
+      const humanPrimary = (state.customCharacter.primaryColor || '').toLowerCase();
+      const isHumanBlue = humanPrimary === '#0284c7' || humanPrimary === '#1d4ed8';
+      return {
+        name: 'Lawan',
+        skin: '#e09154',
+        headwear: role === 'defender' ? 'blangkon' : 'udeng',
+        outfit: role === 'defender' ? 'surjan_lurik' : 'kaos_kampung',
+        primaryColor: isHumanBlue ? '#dc2626' : '#0284c7',
+        accentColor: '#fbbf24',
+        sandalColor: isHumanBlue ? '#16a34a' : '#eab308'
+      };
+    }
+
+    // -------------------- ONLINE ROOM LOGIC & STAGING UI --------------------
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 5; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    function createOnlineRoom() {
+      sfx.init();
+      const rawName = document.getElementById('createRoomNameInput').value.trim();
+      const roomName = rawName || `Arena ${state.customCharacter.name || 'Bima'}`;
+      const format = state.onlineDraft.format;
+      const rounds = state.onlineDraft.rounds;
+      const privacy = state.onlineDraft.privacy;
+      const autoFillBot = document.getElementById('toggleCreateAutoBot').checked;
+
+      const hostMember = {
+        uid: 'local_player',
+        name: state.customCharacter.name || 'Bima',
+        team: 'red',
+        isHost: true,
+        isLocalUser: true,
+        isBot: false,
+        ready: true,
+        appearance: { ...state.customCharacter }
+      };
+
+      state.onlineRoom = {
+        code: generateRoomCode(),
+        name: roomName,
+        format,
+        rounds,
+        privacy,
+        autoFillBot,
+        isLocalHost: true,
+        ping: '22 ms',
+        members: [hostMember],
+        chatLog: [
+          { sender: 'Sistem', text: `Room berhasil dibuat! Bagikan kode kepada teman.` }
+        ]
+      };
+
+      syncAutoFillBots();
+      openStagingRoomView();
+      sfx.playJoin();
+      showToast(`Room ${state.onlineRoom.code} berhasil dibuat!`, '🏠');
+    }
+
+    function joinOnlineRoomByData(roomTemplate) {
+      sfx.init();
+      const format = roomTemplate.format;
+      const members = roomTemplate.presetMembers.map((m, idx) => ({
+        uid: `remote_${idx}`,
+        name: m.name,
+        team: m.team,
+        isHost: m.isHost,
+        isLocalUser: false,
+        isBot: m.isBot,
+        ready: m.ready,
+        appearance: { ...m.appearance }
+      }));
+
+      // Assign local player to whichever team has fewer members
+      const redCount = members.filter((m) => m.team === 'red').length;
+      const blueCount = members.filter((m) => m.team === 'blue').length;
+      let assignedTeam = blueCount <= redCount ? 'blue' : 'red';
+      if (members.filter((m) => m.team === assignedTeam).length >= format) {
+        assignedTeam = assignedTeam === 'blue' ? 'red' : 'blue';
+      }
+
+      members.push({
+        uid: 'local_player',
+        name: state.customCharacter.name || 'Bima',
+        team: assignedTeam,
+        isHost: false,
+        isLocalUser: true,
+        isBot: false,
+        ready: true,
+        appearance: { ...state.customCharacter }
+      });
+
+      state.onlineRoom = {
+        code: roomTemplate.code,
+        name: roomTemplate.name,
+        format,
+        rounds: roomTemplate.rounds,
+        privacy: roomTemplate.privacy,
+        autoFillBot: roomTemplate.autoFillBot,
+        isLocalHost: false,
+        ping: roomTemplate.ping || '25 ms',
+        members,
+        chatLog: [
+          { sender: 'Sistem', text: `${state.customCharacter.name || 'Bima'} bergabung ke ${roomTemplate.name}!` }
+        ]
+      };
+
+      syncAutoFillBots();
+      openStagingRoomView();
+      sfx.playJoin();
+      showToast(`Masuk ke ${roomTemplate.name} (${roomTemplate.code})!`, '🌐');
+    }
+
+    function joinRoomByCodeInput() {
+      const code = document.getElementById('joinRoomCodeInput').value.trim().toUpperCase();
+      if (code.length < 4) {
+        showToast('Masukkan 5 karakter Kode Room terlebih dahulu!', '⚠️');
+        return;
+      }
+
+      const found = SAMPLE_PUBLIC_ROOMS.find((r) => r.code === code);
+      if (found) {
+        joinOnlineRoomByData(found);
+        return;
+      }
+
+      // Create a simulated room matching any entered 5-char code so user can test freely
+      const hostApp = generateRandomNusantaraAppearance(FRIEND_NAMES);
+      joinOnlineRoomByData({
+        code,
+        name: `Arena Privat #${code}`,
+        hostName: hostApp.name,
+        format: 2,
+        rounds: 'swap',
+        privacy: 'private',
+        ping: '24 ms',
+        autoFillBot: true,
+        presetMembers: [
+          { name: hostApp.name, team: 'red', isHost: true, isHuman: true, isBot: false, ready: true, appearance: hostApp }
+        ]
+      });
+    }
+
+    function syncAutoFillBots() {
+      const room = state.onlineRoom;
+      if (!room) return;
+
+      // Always remove existing bots first so real players take priority cleanly
+      room.members = room.members.filter((m) => !m.isBot);
+
+      if (!room.autoFillBot) return;
+
+      const usedNames = new Set(room.members.map((m) => m.name));
+      let botCounter = 1;
+
+      ['red', 'blue'].forEach((team) => {
+        while (room.members.filter((m) => m.team === team).length < room.format) {
+          const availableNames = BOT_NAMES.filter((n) => !usedNames.has(n));
+          const botApp = generateRandomNusantaraAppearance(availableNames.length ? availableNames : [`Bot #${botCounter}`]);
+          usedNames.add(botApp.name);
+          room.members.push({
+            uid: `bot_${team}_${botCounter++}`,
+            name: botApp.name,
+            team,
+            isHost: false,
+            isLocalUser: false,
+            isBot: true,
+            ready: true,
+            appearance: botApp
+          });
+        }
+      });
+    }
+
+    function simulateFriendJoinRoom() {
+      const room = state.onlineRoom;
+      if (!room) return;
+
+      // Remove 1 bot if full to make room for human friend
+      const humanCount = room.members.filter((m) => !m.isBot).length;
+      const maxSlots = room.format * 2;
+      if (humanCount >= maxSlots) {
+        showToast('Semua slot pemain manusia sudah penuh!', '👥');
+        return;
+      }
+
+      // Remove a bot first so human friend gets a slot
+      const botIdx = room.members.findIndex((m) => m.isBot);
+      if (botIdx !== -1) {
+        room.members.splice(botIdx, 1);
+      }
+
+      const usedNames = new Set(room.members.map((m) => m.name));
+      const avail = FRIEND_NAMES.filter((n) => !usedNames.has(n));
+      const friendApp = generateRandomNusantaraAppearance(avail.length ? avail : ['Teman_Baru']);
+
+      const redHumans = room.members.filter((m) => m.team === 'red' && !m.isBot).length;
+      const blueHumans = room.members.filter((m) => m.team === 'blue' && !m.isBot).length;
+      const targetTeam = blueHumans <= redHumans && blueHumans < room.format ? 'blue' : 'red';
+
+      room.members.push({
+        uid: `friend_${Date.now()}`,
+        name: friendApp.name,
+        team: targetTeam,
+        isHost: false,
+        isLocalUser: false,
+        isBot: false,
+        ready: true,
+        appearance: friendApp
+      });
+
+      syncAutoFillBots();
+      appendStagingChat(friendApp.name, 'Halo! Ikut mabar Gobak Sodor ya! 👋');
+      renderStagingRoomUI();
+      sfx.playJoin();
+      showToast(`${friendApp.name} bergabung ke Tim ${targetTeam === 'red' ? 'Merah' : 'Biru'}!`, '🎉');
+    }
+
+    function switchLocalPlayerTeam() {
+      const room = state.onlineRoom;
+      if (!room) return;
+      const me = room.members.find((m) => m.isLocalUser);
+      if (!me) return;
+
+      const targetTeam = me.team === 'red' ? 'blue' : 'red';
+      const humansInTarget = room.members.filter((m) => m.team === targetTeam && !m.isBot).length;
+      if (humansInTarget >= room.format) {
+        showToast(`Tim ${targetTeam === 'red' ? 'Merah' : 'Biru'} sudah penuh pemain!`, '⚠️');
+        return;
+      }
+
+      me.team = targetTeam;
+      syncAutoFillBots();
+      renderStagingRoomUI();
+      sfx.playPing();
+    }
+
+    function kickOrRemoveMember(uid) {
+      const room = state.onlineRoom;
+      if (!room || !room.isLocalHost) return;
+      const idx = room.members.findIndex((m) => m.uid === uid && !m.isLocalUser);
+      if (idx === -1) return;
+      const removed = room.members[idx];
+      room.members.splice(idx, 1);
+      if (!removed.isBot) {
+        syncAutoFillBots();
+      }
+      renderStagingRoomUI();
+      sfx.playTick();
+    }
+
+    function appendStagingChat(sender, text) {
+      const room = state.onlineRoom;
+      if (!room) return;
+      room.chatLog.push({ sender, text });
+      const feed = document.getElementById('stagingChatFeed');
+      if (feed) {
+        feed.innerHTML = `<span class="text-amber-300 font-bold">${sender}:</span> ${text}`;
+      }
+    }
+
+    function openStagingRoomView() {
+      document.getElementById('onlineEntryView').classList.add('hidden');
+      document.getElementById('onlineStagingView').classList.remove('hidden');
+      renderStagingRoomUI();
+    }
+
+    function closeStagingRoomView() {
+      state.onlineRoom = null;
+      state.stagingRigs = {};
+      document.getElementById('onlineStagingView').classList.add('hidden');
+      document.getElementById('onlineEntryView').classList.remove('hidden');
+    }
+
+    function renderPublicRoomsList() {
+      const container = document.getElementById('publicRoomsList');
+      if (!container) return;
+      container.innerHTML = '';
+
+      SAMPLE_PUBLIC_ROOMS.forEach((room) => {
+        const totalSlots = room.format * 2;
+        const occupied = room.presetMembers.length;
+        const card = document.createElement('div');
+        card.className = 'p-2.5 rounded-xl bg-black/45 hover:bg-stone-900/90 border border-sky-400/25 hover:border-amber-400/50 transition-all flex items-center justify-between gap-2';
+        card.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-xs sm:text-sm text-amber-100 truncate">${room.name}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">${room.format}v${room.format}</span>
+              ${room.autoFillBot ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">+Bot</span>' : ''}
+            </div>
+            <div class="text-[11px] text-amber-100/65 mt-0.5">
+              Host: <b>${room.hostName}</b> • Kode: <span class="font-mono text-amber-300">${room.code}</span> • ${room.ping}
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-[11px] font-bold text-sky-200">${occupied}/${totalSlots}</span>
+            <button class="btn-arcade px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer">Gabung</button>
+          </div>
+        `;
+        card.querySelector('button').addEventListener('click', () => joinOnlineRoomByData(room));
+        container.appendChild(card);
+      });
+    }
+
+    function renderStagingRoomUI() {
+      const room = state.onlineRoom;
+      if (!room) return;
+
+      document.getElementById('stagingRoomTitle').textContent = room.name;
+      document.getElementById('stagingRoomCodeText').textContent = room.code;
+      document.getElementById('stagingFormatPill').textContent = `${room.format}v${room.format} • ${room.rounds === 'swap' ? '2 Babak' : '1 Babak'}`;
+      document.getElementById('stagingPrivacyPill').textContent = room.privacy === 'private' ? '🔒 Privat' : '🌍 Publik';
+      document.getElementById('stagingPingLabel').textContent = room.ping;
+
+      const me = room.members.find((m) => m.isLocalUser);
+      document.getElementById('stagingRoleBadge').textContent = room.isLocalHost
+        ? '👑 Kamu adalah Host Room'
+        : `🎮 Pemain di Tim ${me?.team === 'red' ? 'Merah' : 'Biru'}`;
+
+      const autoBotChk = document.getElementById('stagingAutoBotCheckbox');
+      autoBotChk.checked = room.autoFillBot;
+      autoBotChk.disabled = !room.isLocalHost;
+
+      // Render Red & Blue Team Slots
+      ['red', 'blue'].forEach((teamColor) => {
+        const container = document.getElementById(teamColor === 'red' ? 'redTeamSlotsContainer' : 'blueTeamSlotsContainer');
+        const badge = document.getElementById(teamColor === 'red' ? 'redTeamCountBadge' : 'blueTeamCountBadge');
+        const teamMembers = room.members.filter((m) => m.team === teamColor);
+        badge.textContent = `${teamMembers.length} / ${room.format} Pemain`;
+
+        container.innerHTML = '';
+        for (let slotIdx = 0; slotIdx < room.format; slotIdx++) {
+          const member = teamMembers[slotIdx];
+          const slotDiv = document.createElement('div');
+
+          if (member) {
+            const canvasId = `slot_canvas_${teamColor}_${slotIdx}`;
+            const roleTag = member.isHost
+              ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-300 text-[10px] font-bold">👑 HOST</span>'
+              : member.isBot
+                ? '<span class="px-1.5 py-0.5 rounded bg-purple-500/25 text-purple-200 text-[10px] font-bold">🤖 AI BOT</span>'
+                : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 text-[10px] font-bold">👤 PEMAIN</span>';
+
+            const youTag = member.isLocalUser
+              ? '<span class="px-1.5 py-0.5 rounded bg-white/15 text-white text-[10px] font-extrabold">KAMU</span>'
+              : '';
+
+            const outfitDesc = `${HEADWEAR_LABELS[member.appearance.headwear] || 'Udeng'} • ${OUTFIT_LABELS[member.appearance.outfit] || 'Kaos'}`;
+
+            slotDiv.className = `p-2 rounded-xl bg-black/55 border ${member.isLocalUser ? 'border-amber-400/70' : 'border-white/10'} flex items-center justify-between gap-2.5`;
+            slotDiv.innerHTML = `
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-11 h-11 rounded-xl overflow-hidden bg-stone-900 border border-white/15 shrink-0">
+                  <canvas id="${canvasId}"></canvas>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1">
+                    <span class="font-bold text-xs sm:text-sm text-white truncate">${member.name}</span>
+                    ${youTag}
+                    ${roleTag}
+                  </div>
+                  <div class="text-[11px] text-amber-100/65 truncate mt-0.5">${outfitDesc}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-2 py-1 rounded-lg ${member.ready ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35' : 'bg-stone-800 text-amber-200/70'} text-[11px] font-bold">
+                  ${member.ready ? 'SIAP ✓' : 'Menunggu...'}
+                </span>
+                ${room.isLocalHost && !member.isLocalUser ? `<button data-kick="${member.uid}" class="w-6 h-6 rounded-lg bg-red-950/80 hover:bg-red-800 text-red-200 text-xs font-bold cursor-pointer" title="Keluarkan dari slot">✕</button>` : ''}
+              </div>
+            `;
+
+            const kickBtn = slotDiv.querySelector('[data-kick]');
+            if (kickBtn) {
+              kickBtn.addEventListener('click', () => kickOrRemoveMember(member.uid));
+            }
+
+            // Ensure rig exists for live 2.5D slot preview
+            if (!state.stagingRigs[canvasId]) {
+              state.stagingRigs[canvasId] = {
+                id: slotIdx,
+                role: teamColor === 'red' ? 'attacker' : 'defender',
+                x: 22,
+                y: 26,
+                vx: 0,
+                vy: 0,
+                radius: 14,
+                stamina: 100,
+                maxStamina: 100,
+                hasReachedTop: false,
+                ...createCharacterRigState(22, 26, 1)
+              };
+            }
+          } else {
+            slotDiv.className = 'p-2.5 rounded-xl bg-black/25 border border-dashed border-white/15 flex items-center justify-between gap-2';
+            slotDiv.innerHTML = `
+              <div class="flex items-center gap-2.5 text-amber-100/45">
+                <div class="w-11 h-11 rounded-xl border border-dashed border-white/15 flex items-center justify-center text-sm">+</div>
+                <div class="text-xs font-semibold">Slot Kosong — Menunggu Pemain...</div>
+              </div>
+              <button class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-[11px] font-bold text-amber-200 cursor-pointer">Pindah Sini</button>
+            `;
+            slotDiv.querySelector('button').addEventListener('click', () => {
+              if (me && me.team !== teamColor) switchLocalPlayerTeam();
+            });
+          }
+
+          container.appendChild(slotDiv);
+        }
+      });
+
+      // Ready & Start Button States
+      const btnReady = document.getElementById('btnToggleReady');
+      if (me) {
+        btnReady.textContent = me.ready ? 'Status: SIAP MAIN ✓' : 'Status: BELUM SIAP (Klik)';
+        btnReady.className = me.ready
+          ? 'btn-arcade w-full sm:w-auto px-6 py-3 rounded-2xl bg-emerald-600/35 hover:bg-emerald-600/55 border border-emerald-300/50 text-emerald-100 font-display font-bold text-base cursor-pointer'
+          : 'btn-arcade w-full sm:w-auto px-6 py-3 rounded-2xl bg-stone-800 hover:bg-stone-700 border border-amber-400/40 text-amber-200 font-display font-bold text-base cursor-pointer';
+      }
+
+      const redCount = room.members.filter((m) => m.team === 'red').length;
+      const blueCount = room.members.filter((m) => m.team === 'blue').length;
+      const allReady = room.members.every((m) => m.ready);
+      const canStart = redCount >= 1 && blueCount >= 1 && allReady;
+
+      const btnStartOnline = document.getElementById('btnStartOnlineMatch');
+      if (room.isLocalHost) {
+        btnStartOnline.disabled = !canStart;
+        btnStartOnline.textContent = canStart
+          ? 'MULAI PERTANDINGAN ONLINE! 🚩'
+          : 'Menunggu Pemain / Aktifkan Auto-Bot...';
+      } else {
+        btnStartOnline.disabled = !canStart;
+        btnStartOnline.textContent = canStart
+          ? 'MULAI PERTANDINGAN (SIMULASI HOST) 🚩'
+          : 'Menunggu Host Memulai...';
+      }
+    }
+
+    function renderStagingSlotCanvases(dt) {
+      const room = state.onlineRoom;
+      if (!room || state.screen !== 'lobby' || state.lobbyTab !== 'online') return;
+
+      ['red', 'blue'].forEach((teamColor) => {
+        const teamMembers = room.members.filter((m) => m.team === teamColor);
+        teamMembers.forEach((member, slotIdx) => {
+          const canvasId = `slot_canvas_${teamColor}_${slotIdx}`;
+          const c = document.getElementById(canvasId);
+          const rig = state.stagingRigs[canvasId];
+          if (!c || !rig) return;
+
+          const rect = c.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          if (c.width !== Math.floor(rect.width * dpr)) {
+            c.width = Math.floor(rect.width * dpr);
+            c.height = Math.floor(rect.height * dpr);
+          }
+          const sctx = c.getContext('2d');
+          sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const w = rect.width;
+          const h = rect.height;
+          sctx.clearRect(0, 0, w, h);
+
+          // Team tinted mini background
+          const grad = sctx.createLinearGradient(0, 0, 0, h);
+          if (teamColor === 'red') {
+            grad.addColorStop(0, '#7f1d1d');
+            grad.addColorStop(1, '#450a0a');
+          } else {
+            grad.addColorStop(0, '#0c4a6e');
+            grad.addColorStop(1, '#082f49');
+          }
+          sctx.fillStyle = grad;
+          sctx.fillRect(0, 0, w, h);
+
+          rig.appearance = adaptAppearanceToTeamColor(member.appearance, teamColor);
+          rig.x = w * 0.5;
+          rig.y = h * 0.65;
+          rig.facingX = 0;
+          rig.facingY = 1;
+          updateCharacterRig(rig, dt, 140, false);
+
+          sctx.save();
+          sctx.translate(rig.x, rig.y);
+          sctx.scale(0.88, 0.88);
+          sctx.translate(-rig.x, -rig.y);
+          drawArticulatedCharacter(sctx, rig, false);
+          sctx.restore();
+        });
+      });
+    }
+
+    // -------------------- CANVAS & RESIZE MANAGEMENT --------------------
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasWrapper = document.getElementById('canvasWrapper');
+
+    function resizeCanvas() {
+      if (!canvasWrapper) return;
+      const rect = canvasWrapper.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (state.screen === 'playing') {
+        recalculateArenaGeometry(rect.width, rect.height, false);
+      }
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // -------------------- CHARACTER RIG & VERLET HEADBAND --------------------
+    function createCharacterRigState(x, y, facingDirY = -1) {
+      return {
+        stridePhase: Math.random() * Math.PI * 2,
+        gaitBlend: 0,
+        lastStepHalf: 0,
+        settleTimer: 0,
+        facingX: 0,
+        facingY: facingDirY,
+        leanX: 0,
+        squashX: 1,
+        squashY: 1,
+        jumpTimer: 0,
+        jumpDuration: 0.28,
+        jumpStartY: y,
+        jumpTargetY: y,
+        tauntTimer: 0,
+        tauntCooldown: 0,
+        tauntText: '',
+        unguardedTimer: 0,
+        wiggleFlips: 0,
+        wiggleTimer: 0,
+        lastDirX: 0,
+        udengTails: [
+          [{ x, y }, { x: x - 6, y: y + 4 }, { x: x - 11, y: y + 8 }],
+          [{ x, y }, { x: x + 6, y: y + 4 }, { x: x + 11, y: y + 8 }]
+        ]
+      };
+    }
+
+    function updateCharacterRig(entity, dt, baseSpeed, isMoving) {
+      const speed = Math.hypot(entity.vx, entity.vy);
+      const normSpeed = baseSpeed > 0 ? Math.min(1.4, speed / baseSpeed) : 0;
+
+      const targetBlend = isMoving && speed > 14 ? Math.min(1, normSpeed) : 0;
+      const blendRate = targetBlend > entity.gaitBlend ? 14 : 9.5;
+      entity.gaitBlend += (targetBlend - entity.gaitBlend) * Math.min(1, dt * blendRate);
+      if (entity.gaitBlend < 0.015 && targetBlend === 0) {
+        entity.gaitBlend = 0;
+      }
+
+      if (entity.gaitBlend > 0.01) {
+        entity.stridePhase = (entity.stridePhase + (6 + normSpeed * 11.5) * dt) % (Math.PI * 2);
+        const currentHalf = Math.floor(entity.stridePhase / Math.PI);
+        if (currentHalf !== entity.lastStepHalf) {
+          entity.lastStepHalf = currentHalf;
+          if (state.screen === 'playing' && entity.gaitBlend > 0.35) {
+            spawnDust(entity.x, entity.y + 11, 'rgba(254, 243, 199, 0.5)', 2);
+            if (entity.role === state.humanSide && entity.id === state.controlledIndex) {
+              sfx.playFootstep(entity.dashTimer > 0);
+            }
+          }
+        }
+        entity.settleTimer = 0.14;
+      } else if (entity.settleTimer > 0) {
+        entity.settleTimer = Math.max(0, entity.settleTimer - dt);
+        entity.squashX += (1.08 - entity.squashX) * Math.min(1, dt * 16);
+        entity.squashY += (0.93 - entity.squashY) * Math.min(1, dt * 16);
+      }
+
+      if (speed > 18) {
+        const tx = entity.vx / speed;
+        const ty = entity.vy / speed;
+        entity.facingX += (tx - entity.facingX) * Math.min(1, dt * 14);
+        entity.facingY += (ty - entity.facingY) * Math.min(1, dt * 14);
+      }
+
+      const targetLean = baseSpeed > 0 ? Math.max(-0.45, Math.min(0.45, (entity.vx / baseSpeed) * 0.35)) : 0;
+      entity.leanX += (targetLean - entity.leanX) * Math.min(1, dt * 12);
+
+      entity.squashX += (1 - entity.squashX) * Math.min(1, dt * 11);
+      entity.squashY += (1 - entity.squashY) * Math.min(1, dt * 11);
+
+      const headAnchorX = entity.x + entity.leanX * 7 - entity.facingX * 5;
+      const headAnchorY = entity.y - 11 - entity.facingY * 3;
+      const windX = -entity.vx * 0.035 + Math.sin(performance.now() * 0.007 + entity.id) * 1.4;
+      const windY = -entity.vy * 0.035 + 2.2;
+
+      entity.udengTails.forEach((tail, tIdx) => {
+        const spread = tIdx === 0 ? -3.2 : 3.2;
+        tail[0].x = headAnchorX + spread;
+        tail[0].y = headAnchorY;
+
+        for (let i = 1; i < tail.length; i++) {
+          const prev = tail[i - 1];
+          const curr = tail[i];
+          curr.x += windX * dt * 18;
+          curr.y += windY * dt * 18;
+
+          const dx = curr.x - prev.x;
+          const dy = curr.y - prev.y;
+          const dist = Math.hypot(dx, dy) || 0.001;
+          const segLen = 5.6;
+          if (dist > segLen) {
+            curr.x = prev.x + (dx / dist) * segLen;
+            curr.y = prev.y + (dy / dist) * segLen;
+          }
+        }
+      });
+    }
+
+    // -------------------- DYNAMIC ARENA SETUP --------------------
+    function recalculateArenaGeometry(viewW, viewH, resetEntities = true) {
+      const cfg = MODE_CONFIGS[state.teamSize];
+      const padX = Math.max(24, viewW * 0.06);
+      const padY = Math.max(22, viewH * 0.06);
+
+      const maxW = viewW - padX * 2;
+      const maxH = viewH - padY * 2;
+
+      const aw = Math.min(maxW, Math.max(280, maxW * cfg.arenaRatioW));
+      const ah = Math.min(maxH, Math.max(320, maxH * cfg.arenaRatioH));
+      const ax = (viewW - aw) / 2;
+      const ay = (viewH - ah) / 2;
+
+      const topZoneH = Math.max(44, ah * 0.13);
+      const botZoneH = Math.max(44, ah * 0.13);
+      const playTop = ay + topZoneH;
+      const playBot = ay + ah - botZoneH;
+      const playH = playBot - playTop;
+
+      const lines = [];
+      const hCount = cfg.horizLines;
+      for (let i = 0; i < hCount; i++) {
+        const ratio = (i + 1) / (hCount + 1);
+        const ly = playTop + playH * ratio;
+        lines.push({
+          index: i,
+          type: 'horizontal',
+          x1: ax,
+          y1: ly,
+          x2: ax + aw,
+          y2: ly
+        });
+      }
+
+      if (cfg.hasSodor) {
+        lines.push({
+          index: hCount,
+          type: 'vertical',
+          x1: ax + aw / 2,
+          y1: playTop,
+          x2: ax + aw / 2,
+          y2: playBot
+        });
+      }
+
+      state.arena = { x: ax, y: ay, w: aw, h: ah, topZoneH, botZoneH, playTop, playBot, lines };
+
+      if (resetEntities) {
+        spawnTeams();
+        generateCourtDecorations(viewW, viewH);
+      } else {
+        state.defenders.forEach((def) => {
+          const line = state.arena.lines[def.lineIndex] || state.arena.lines[0];
+          if (line.type === 'horizontal') {
+            def.y = line.y1;
+            def.x = Math.max(line.x1 + 18, Math.min(line.x2 - 18, def.x));
+          } else {
+            def.x = line.x1;
+            def.y = Math.max(line.y1 + 18, Math.min(line.y2 - 18, def.y));
+          }
+        });
+      }
+    }
+
+    function generateCourtDecorations(viewW, viewH) {
+      state.decorations = [];
+      state.courtPebbles = [];
+      const { x, y, w, h } = state.arena;
+
+      const spots = [
+        { x: x - 34, y: y + 36, type: 'tree', r: 22 },
+        { x: x + w + 34, y: y + h - 40, type: 'tree', r: 24 },
+        { x: x - 24, y: y + h - 32, type: 'sandals', r: 10 },
+        { x: x + w + 24, y: y + 48, type: 'sandals', r: 10 }
+      ];
+      spots.forEach((s) => {
+        if (s.x > 12 && s.x < viewW - 12 && s.y > 12 && s.y < viewH - 12) {
+          state.decorations.push(s);
+        }
+      });
+
+      for (let i = 0; i < 42; i++) {
+        state.courtPebbles.push({
+          x: x + 12 + Math.random() * Math.max(20, w - 24),
+          y: y + 12 + Math.random() * Math.max(20, h - 24),
+          r: 1 + Math.random() * 2.1,
+          alpha: 0.08 + Math.random() * 0.14
+        });
+      }
+    }
+
+    function spawnTeams() {
+      const { x: ax, y: ay, w: aw, h: ah, playBot, lines } = state.arena;
+      const count = state.teamSize;
+
+      // Determine roster appearances & local controlled slot
+      let attackerAppearances = [];
+      let defenderAppearances = [];
+      let localControlledIdx = 0;
+
+      if (state.onlineRoom) {
+        const redRoster = state.onlineRoom.members.filter((m) => m.team === 'red');
+        const blueRoster = state.onlineRoom.members.filter((m) => m.team === 'blue');
+
+        const redUniforms = redRoster.map((m) => ({
+          ...adaptAppearanceToTeamColor(m.appearance, 'red'),
+          name: m.name,
+          isLocalUser: m.isLocalUser
+        }));
+        const blueUniforms = blueRoster.map((m) => ({
+          ...adaptAppearanceToTeamColor(m.appearance, 'blue'),
+          name: m.name,
+          isLocalUser: m.isLocalUser
+        }));
+
+        // In Half 1: Red = Attackers, Blue = Defenders. In Half 2: swapped!
+        if (state.half === 1) {
+          attackerAppearances = redUniforms;
+          defenderAppearances = blueUniforms;
+        } else {
+          attackerAppearances = blueUniforms;
+          defenderAppearances = redUniforms;
+        }
+
+        const myRoster = state.humanSide === 'attacker' ? attackerAppearances : defenderAppearances;
+        const foundIdx = myRoster.findIndex((m) => m.isLocalUser);
+        localControlledIdx = foundIdx >= 0 ? foundIdx : 0;
+      } else {
+        const attUniform = getTeamUniform('attacker');
+        const defUniform = getTeamUniform('defender');
+        for (let i = 0; i < count; i++) {
+          attackerAppearances.push({ ...attUniform, name: i === 0 ? attUniform.name : `Rekan #${i + 1}` });
+          defenderAppearances.push({ ...defUniform, name: i === 0 ? defUniform.name : `Penjaga #${i + 1}` });
+        }
+      }
+
+      state.attackers = [];
+      for (let i = 0; i < count; i++) {
+        const px = ax + aw * ((i + 1) / (count + 1));
+        const py = playBot + (ay + ah - playBot) * 0.52;
+        const app = attackerAppearances[i] || getTeamUniform('attacker');
+
+        state.attackers.push({
+          id: i,
+          role: 'attacker',
+          playerName: app.name || `Penyerang #${i + 1}`,
+          appearance: app,
+          x: px,
+          y: py,
+          vx: 0,
+          vy: 0,
+          radius: 14,
+          stamina: 100,
+          maxStamina: 100,
+          dashTimer: 0,
+          dashCooldown: 0,
+          feintTimer: 0,
+          feintCooldown: 0,
+          feintPhase: 0,
+          feintDirX: 0,
+          feintDirY: 0,
+          hasReachedTop: false,
+          nearMissCooldown: 0,
+          entryWaitTimer: state.humanSide === 'defender' ? 0.65 + i * 0.95 : (i === localControlledIdx ? 0 : i * 0.85),
+          aiDecisionTimer: 0.25 + i * 0.2,
+          aiThinkTimer: 0.45 + i * 0.25,
+          aiCommittedTimer: 0,
+          aiStateText: i === localControlledIdx && state.humanSide === 'attacker' ? '' : 'Amati...',
+          aiLaneBias: ((i % 2 === 0 ? -1 : 1) * (0.22 + (i % 3) * 0.1)),
+          aiBaitedTimer: 0,
+          aiBaitedDirX: 0,
+          ...createCharacterRigState(px, py, -1)
+        });
+      }
+
+      state.defenders = [];
+      for (let i = 0; i < count; i++) {
+        const lineIndex = i % lines.length;
+        const line = lines[lineIndex];
+        let dx = ax + aw * 0.5;
+        let dy = line.y1;
+
+        if (line.type === 'horizontal') {
+          const sameLineCount = Math.max(1, Math.ceil(count / lines.length));
+          const slot = Math.floor(i / lines.length);
+          dx = line.x1 + (line.x2 - line.x1) * ((slot + 1) / (sameLineCount + 1));
+          dy = line.y1;
+        } else {
+          dx = line.x1;
+          dy = (line.y1 + line.y2) * 0.5;
+        }
+
+        const app = defenderAppearances[i] || getTeamUniform('defender');
+        state.defenders.push({
+          id: i,
+          role: 'defender',
+          playerName: app.name || `Penjaga #${i + 1}`,
+          appearance: app,
+          lineIndex,
+          x: dx,
+          y: dy,
+          vx: 0,
+          vy: 0,
+          radius: 15,
+          stamina: 100,
+          maxStamina: 100,
+          lungeTimer: 0,
+          lungeCooldown: 0,
+          lungeDirX: 0,
+          lungeDirY: 0,
+          feintTimer: 0,
+          feintCooldown: 0,
+          feintPhase: 0,
+          feintDirX: 0,
+          feintDirY: 0,
+          jumpCooldown: 0,
+          aiReactionTimer: 0,
+          aiTargetPos: line.type === 'horizontal' ? dx : dy,
+          aiPatrolDir: i % 2 === 0 ? 1 : -1,
+          ...createCharacterRigState(dx, dy, 1)
+        });
+      }
+
+      state.controlledIndex = localControlledIdx;
+      updateActivePlayerLabel();
+    }
+
+    // -------------------- MATCH FLOW & HUD HELPERS --------------------
+    function startSoloMatch() {
+      sfx.init();
+      state.onlineRoom = null;
+      state.playerScore = 0;
+      state.aiScore = 0;
+      state.half = 1;
+      state.totalHalves = state.selectedRole === 'swap' ? 2 : 1;
+      state.humanSide = state.selectedRole === 'defender' ? 'defender' : 'attacker';
+
+      enterGameScreen();
+      setupHalf();
+      resizeCanvas();
+    }
+
+    function startOnlineMatch() {
+      const room = state.onlineRoom;
+      if (!room) return;
+      sfx.init();
+
+      state.teamSize = room.format;
+      state.playerScore = 0;
+      state.aiScore = 0;
+      state.half = 1;
+      state.totalHalves = room.rounds === 'swap' ? 2 : 1;
+
+      const me = room.members.find((m) => m.isLocalUser);
+      state.humanTeamColor = me ? me.team : 'red';
+      // In Half 1: Red = Attacker, Blue = Defender
+      state.humanSide = state.humanTeamColor === 'red' ? 'attacker' : 'defender';
+
+      enterGameScreen();
+      setupHalf();
+      resizeCanvas();
+    }
+
+    function enterGameScreen() {
+      document.getElementById('lobbyScreen').classList.add('hidden');
+      document.getElementById('resultModal').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+      document.getElementById('hudScoreboard').classList.remove('hidden');
+      document.getElementById('hudScoreboard').classList.add('flex');
+      document.getElementById('btnQuitMatch').classList.remove('hidden');
+
+      const onlineBadge = document.getElementById('inGameOnlineBadge');
+      if (state.onlineRoom) {
+        onlineBadge.classList.remove('hidden');
+        document.getElementById('inGameRoomCode').textContent = state.onlineRoom.code;
+      } else {
+        onlineBadge.classList.add('hidden');
+      }
+
+      state.screen = 'playing';
+    }
+
+    function setupHalf() {
+      const cfg = MODE_CONFIGS[state.teamSize];
+      state.timeLeft = cfg.roundDuration;
+      state.lastSecondTick = Math.ceil(state.timeLeft);
+      state.particles = [];
+      state.afterimages = [];
+      state.speedLines = [];
+      state.tagRings = [];
+      state.floatingTexts = [];
+      state.activePing = null;
+      state.hitStopTimer = 0;
+      state.slowMoTimer = 0;
+
+      const rect = canvasWrapper.getBoundingClientRect();
+      recalculateArenaGeometry(Math.max(320, rect.width), Math.max(360, rect.height), true);
+
+      updateHudDisplay();
+      const roleText = state.humanSide === 'attacker' ? 'Tim Penyerang' : 'Tim Penjaga';
+      const halfText = state.totalHalves === 2 ? `Babak ${state.half} dari 2` : `Mode ${cfg.label}`;
+      showArenaBanner(halfText, 'SIAP... MULAI!', `Kamu bermain sebagai ${roleText}`, 1.75);
+      sfx.playWhistle();
+    }
+
+    function endHalfOrMatch() {
+      if (state.totalHalves === 2 && state.half === 1) {
+        state.half = 2;
+        state.humanSide = state.humanSide === 'attacker' ? 'defender' : 'attacker';
+        setupHalf();
+        return;
+      }
+
+      state.screen = 'gameover';
+      sfx.playWhistle();
+
+      const modal = document.getElementById('resultModal');
+      const emoji = document.getElementById('resultEmoji');
+      const headline = document.getElementById('resultHeadline');
+      const subtext = document.getElementById('resultSubtext');
+      const btnReturnRoom = document.getElementById('btnReturnStagingRoom');
+
+      document.getElementById('resScoreA').textContent = state.playerScore;
+      document.getElementById('resScoreB').textContent = state.aiScore;
+      document.getElementById('resLabelA').textContent = state.onlineRoom
+        ? `Tim ${state.humanTeamColor === 'red' ? 'Merah' : 'Biru'} (Kamu)`
+        : 'Skor Kamu';
+      document.getElementById('resLabelB').textContent = state.onlineRoom
+        ? `Tim ${state.humanTeamColor === 'red' ? 'Biru' : 'Merah'} (Lawan)`
+        : 'Skor Lawan';
+
+      if (state.onlineRoom) {
+        btnReturnRoom.classList.remove('hidden');
+      } else {
+        btnReturnRoom.classList.add('hidden');
+      }
+
+      if (state.playerScore > state.aiScore) {
+        emoji.textContent = '🏆';
+        headline.textContent = 'Tim Kamu Menang!';
+        subtext.textContent = 'Kelincahan dan taktikmu bikin lawan kewalahan!';
+        sfx.playScore(true);
+      } else if (state.playerScore < state.aiScore) {
+        emoji.textContent = '🥈';
+        headline.textContent = 'Lawan Lebih Unggul!';
+        subtext.textContent = 'Coba pancing lawan lebih sering pakai gerak tipu dan taunt!';
+      } else {
+        emoji.textContent = '🤝';
+        headline.textContent = 'Pertandingan Seri!';
+        subtext.textContent = 'Duel yang sangat sengit sampai peluit akhir!';
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function showArenaBanner(sub, title, desc, duration = 1.6) {
+      const banner = document.getElementById('arenaBanner');
+      const card = document.getElementById('arenaBannerCard');
+      document.getElementById('bannerSub').textContent = sub;
+      document.getElementById('bannerTitle').textContent = title;
+      document.getElementById('bannerDesc').textContent = desc;
+
+      banner.classList.remove('opacity-0');
+      card.classList.remove('scale-95');
+      card.classList.add('scale-100');
+      state.pausedBannerTimer = duration;
+    }
+
+    function updateHudDisplay() {
+      document.getElementById('hudScoreA').textContent = state.playerScore;
+      document.getElementById('hudScoreB').textContent = state.aiScore;
+      document.getElementById('hudTeamALabel').textContent = state.onlineRoom
+        ? `Tim ${state.humanTeamColor === 'red' ? 'Merah' : 'Biru'}`
+        : (state.customCharacter.name || 'Kamu');
+      document.getElementById('hudTeamBLabel').textContent = state.onlineRoom
+        ? `Tim ${state.humanTeamColor === 'red' ? 'Biru' : 'Merah'}`
+        : 'Lawan';
+      document.getElementById('hudHalfBadge').textContent =
+        state.totalHalves === 2 ? `Babak ${state.half}/2` : MODE_CONFIGS[state.teamSize].label;
+
+      const secs = Math.max(0, Math.ceil(state.timeLeft));
+      const m = String(Math.floor(secs / 60)).padStart(2, '0');
+      const s = String(secs % 60).padStart(2, '0');
+      document.getElementById('hudTimer').textContent = `${m}:${s}`;
+
+      const pill = document.getElementById('roleIndicatorPill');
+      if (state.humanSide === 'attacker') {
+        pill.className = 'px-2.5 py-1 rounded-lg bg-red-600/30 border border-red-400/40 text-red-200 font-bold';
+        pill.textContent = '🏃‍♂️ Tim Penyerang';
+      } else {
+        pill.className = 'px-2.5 py-1 rounded-lg bg-sky-600/30 border border-sky-400/40 text-sky-200 font-bold';
+        pill.textContent = '🛡️ Tim Penjaga';
+      }
+
+      const switchBtn = document.getElementById('btnSwitchCharBar');
+      if (state.teamSize === 1) {
+        switchBtn.classList.add('opacity-45');
+      } else {
+        switchBtn.classList.remove('opacity-45');
+      }
+    }
+
+    function updateActivePlayerLabel() {
+      const label = document.getElementById('activePlayerLabel');
+      const roster = state.humanSide === 'attacker' ? state.attackers : state.defenders;
+      const activeEnt = roster[state.controlledIndex];
+      const who = activeEnt?.playerName || state.customCharacter.name || 'Jagoan';
+      label.textContent = `Kendali: ${who}`;
+    }
+
+    // -------------------- INPUT & PLAYER ACTIONS --------------------
+    const keys = {};
+    const touchInput = { active: false, dx: 0, dy: 0 };
+
+    window.addEventListener('keydown', (e) => {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+      const k = e.key.toLowerCase();
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'tab'].includes(k)) {
+        e.preventDefault();
+      }
+      keys[k] = true;
+
+      if (state.screen !== 'playing' || state.pausedBannerTimer > 0) return;
+
+      if (e.code === 'Space') {
+        triggerPrimaryAction();
+      } else if (k === 'z') {
+        triggerBait(-1);
+      } else if (k === 'c') {
+        triggerBait(1);
+      } else if (k === 'shift') {
+        triggerSecondaryAction();
+      } else if (k === 'e') {
+        triggerTaunt();
+      } else if (k === 'q' || k === 'tab') {
+        switchControlledPlayer();
+      } else if (k === '1') {
+        triggerQuickPing(1);
+      } else if (k === '2') {
+        triggerQuickPing(2);
+      } else if (k === '3') {
+        triggerQuickPing(3);
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      keys[e.key.toLowerCase()] = false;
+    });
+
+    function getMovementVector() {
+      let dx = 0;
+      let dy = 0;
+      if (keys['w'] || keys['arrowup']) dy -= 1;
+      if (keys['s'] || keys['arrowdown']) dy += 1;
+      if (keys['a'] || keys['arrowleft']) dx -= 1;
+      if (keys['d'] || keys['arrowright']) dx += 1;
+
+      if (touchInput.active) {
+        dx = touchInput.dx;
+        dy = touchInput.dy;
+      }
+
+      const len = Math.hypot(dx, dy);
+      if (len > 1) {
+        dx /= len;
+        dy /= len;
+      }
+      return { dx, dy };
+    }
+
+    function triggerPrimaryAction() {
+      if (state.screen !== 'playing' || state.pausedBannerTimer > 0) return;
+      if (state.humanSide === 'attacker') {
+        const att = state.attackers[state.controlledIndex];
+        if (!att || att.dashCooldown > 0 || att.stamina < 28) return;
+        att.stamina -= 28;
+        att.dashTimer = 0.22;
+        att.dashCooldown = 0.65;
+        att.squashX = 0.72;
+        att.squashY = 1.36;
+        sfx.playDash();
+        spawnDust(att.x, att.y + 8, '#fde68a', 9);
+        addFloatingText(att.x, att.y - 22, 'DASH!', '#fbbf24');
+      } else {
+        const def = state.defenders[state.controlledIndex];
+        if (!def || def.lungeCooldown > 0 || def.stamina < 30) return;
+        const line = state.arena.lines[def.lineIndex];
+        if (!line) return;
+
+        def.stamina -= 30;
+        def.lungeTimer = 0.22;
+        def.lungeCooldown = 0.78;
+        def.squashX = 1.35;
+        def.squashY = 0.72;
+
+        const mv = getMovementVector();
+        if (line.type === 'horizontal') {
+          def.lungeDirX = mv.dx !== 0 ? Math.sign(mv.dx) : (def.facingX >= 0 ? 1 : -1);
+          def.lungeDirY = 0;
+        } else {
+          def.lungeDirX = 0;
+          def.lungeDirY = mv.dy !== 0 ? Math.sign(mv.dy) : (def.facingY >= 0 ? 1 : -1);
+        }
+
+        sfx.playLunge();
+        spawnDust(def.x, def.y + 8, '#bae6fd', 8);
+        addFloatingText(def.x, def.y - 22, 'HADANG!', '#38bdf8');
+      }
+    }
+
+    function triggerSecondaryAction() {
+      if (state.screen !== 'playing' || state.pausedBannerTimer > 0) return;
+      if (state.humanSide === 'defender' && state.teamSize === 1) {
+        const def = state.defenders[state.controlledIndex];
+        if (!def || def.jumpCooldown > 0 || state.arena.lines.length < 2) return;
+
+        const nextIdx = (def.lineIndex + 1) % state.arena.lines.length;
+        const nextLine = state.arena.lines[nextIdx];
+        def.lineIndex = nextIdx;
+        def.jumpCooldown = 0.85;
+        def.jumpTimer = def.jumpDuration;
+        def.jumpStartY = def.y;
+        def.jumpTargetY = nextLine.y1;
+        def.y = nextLine.y1;
+        def.squashX = 0.76;
+        def.squashY = 1.32;
+
+        sfx.playJump();
+        spawnDust(def.x, def.y, '#7dd3fc', 10);
+        addFloatingText(def.x, def.y - 24, 'LOMPAT GARIS!', '#7dd3fc');
+        return;
+      }
+      triggerBait(0);
+    }
+
+    function triggerBait(preferredDir = 0) {
+      if (state.screen !== 'playing' || state.pausedBannerTimer > 0) return;
+
+      if (state.humanSide === 'attacker') {
+        const att = state.attackers[state.controlledIndex];
+        if (!att || att.feintCooldown > 0 || att.stamina < 18) return;
+
+        const mv = getMovementVector();
+        const baitDir = preferredDir !== 0 ? preferredDir : (mv.dx !== 0 ? Math.sign(mv.dx) : (att.facingX >= 0 ? -1 : 1));
+
+        att.stamina -= 18;
+        att.feintTimer = 0.34;
+        att.feintCooldown = 0.65;
+        att.feintPhase = 1;
+        att.feintDirX = baitDir;
+        att.feintDirY = mv.dy !== 0 ? Math.sign(mv.dy) * 0.35 : 0;
+        att.squashX = 1.26;
+        att.squashY = 0.78;
+
+        sfx.playFeint();
+        spawnDust(att.x, att.y + 8, '#fef08a', 7);
+        const label = baitDir < 0 ? '⬅ PANCING KIRI!' : 'PANCING KANAN! ➡';
+        addFloatingText(att.x, att.y - 24, label, '#fde047');
+
+        state.defenders.forEach((def) => {
+          const dist = Math.hypot(def.x - att.x, def.y - att.y);
+          const diff = DIFFICULTY_PARAMS[state.difficulty];
+          if (dist < 145 && Math.random() < diff.feintSusceptibility) {
+            def.unguardedTimer = 0.72;
+            const line = state.arena.lines[def.lineIndex];
+            if (line && line.type === 'horizontal') {
+              def.aiTargetPos = Math.max(line.x1 + 20, Math.min(line.x2 - 20, att.x + baitDir * 58));
+            }
+            addFloatingText(def.x, def.y - 26, 'LENGAH! 💦', '#fca5a5');
+          }
+        });
+      } else {
+        const def = state.defenders[state.controlledIndex];
+        if (!def || def.feintCooldown > 0 || def.stamina < 18) return;
+        const line = state.arena.lines[def.lineIndex];
+        if (!line) return;
+
+        const mv = getMovementVector();
+        const baitDir =
+          preferredDir !== 0
+            ? preferredDir
+            : line.type === 'horizontal'
+              ? (mv.dx !== 0 ? Math.sign(mv.dx) : (def.facingX >= 0 ? -1 : 1))
+              : (mv.dy !== 0 ? Math.sign(mv.dy) : (def.facingY >= 0 ? -1 : 1));
+
+        def.stamina -= 18;
+        def.feintTimer = 0.34;
+        def.feintCooldown = 0.65;
+        def.feintPhase = 1;
+        def.feintDirX = line.type === 'horizontal' ? baitDir : 0;
+        def.feintDirY = line.type === 'vertical' ? baitDir : 0;
+        def.squashX = 1.26;
+        def.squashY = 0.78;
+
+        sfx.playFeint();
+        spawnDust(def.x, def.y + 8, '#bae6fd', 7);
+        const label =
+          line.type === 'horizontal'
+            ? (baitDir < 0 ? '⬅ PANCING KIRI!' : 'PANCING KANAN! ➡')
+            : (baitDir < 0 ? '⬆ PANCING ATAS!' : 'PANCING BAWAH! ⬇');
+        addFloatingText(def.x, def.y - 24, label, '#7dd3fc');
+
+        state.attackers.forEach((att) => {
+          const dist = Math.hypot(att.x - def.x, att.y - def.y);
+          const diff = DIFFICULTY_PARAMS[state.difficulty];
+          if (dist < 155 && Math.random() < diff.feintSusceptibility) {
+            att.aiBaitedTimer = 0.78;
+            att.aiBaitedDirX = line.type === 'horizontal' ? -baitDir : (att.x < def.x ? -1 : 1);
+            att.aiCommittedTimer = 0.75;
+            addFloatingText(att.x, att.y - 26, 'TERPANCING!', '#fde047');
+          }
+        });
+      }
+    }
+
+    function triggerTaunt() {
+      if (state.screen !== 'playing' || state.pausedBannerTimer > 0) return;
+
+      if (state.humanSide === 'attacker') {
+        const att = state.attackers[state.controlledIndex];
+        if (!att || att.tauntCooldown > 0) return;
+
+        att.tauntTimer = 0.55;
+        att.tauntCooldown = 1.3;
+        att.tauntText = TAUNT_LINES_ATTACKER[Math.floor(Math.random() * TAUNT_LINES_ATTACKER.length)];
+        sfx.playTaunt(true);
+
+        state.defenders.forEach((def) => {
+          const dist = Math.hypot(def.x - att.x, def.y - att.y);
+          if (dist < 150) {
+            def.unguardedTimer = 0.65;
+            if (def.lungeCooldown <= 0 && Math.random() < 0.65) {
+              const line = state.arena.lines[def.lineIndex];
+              def.lungeTimer = 0.22;
+              def.lungeCooldown = 0.95;
+              if (line && line.type === 'horizontal') {
+                def.lungeDirX = Math.sign(att.x - def.x) || 1;
+                def.lungeDirY = 0;
+              } else {
+                def.lungeDirX = 0;
+                def.lungeDirY = Math.sign(att.y - def.y) || 1;
+              }
+              addFloatingText(def.x, def.y - 26, 'TERPANCING!', '#fca5a5');
+            }
+          }
+        });
+      } else {
+        const def = state.defenders[state.controlledIndex];
+        if (!def || def.tauntCooldown > 0) return;
+
+        def.tauntTimer = 0.55;
+        def.tauntCooldown = 1.3;
+        def.tauntText = TAUNT_LINES_DEFENDER[Math.floor(Math.random() * TAUNT_LINES_DEFENDER.length)];
+        sfx.playTaunt(false);
+
+        state.attackers.forEach((att) => {
+          const dist = Math.hypot(att.x - def.x, att.y - def.y);
+          if (dist < 155) {
+            att.aiThinkTimer = Math.max(att.aiThinkTimer, 0.55);
+            addFloatingText(att.x, att.y - 26, 'RAGU!', '#bae6fd');
+          }
+        });
+      }
+    }
+
+    function switchControlledPlayer() {
+      if (state.screen !== 'playing' || state.teamSize <= 1) return;
+      state.controlledIndex = (state.controlledIndex + 1) % state.teamSize;
+      updateActivePlayerLabel();
+      sfx.playPing();
+
+      const ent = state.humanSide === 'attacker' ? state.attackers[state.controlledIndex] : state.defenders[state.controlledIndex];
+      if (ent) {
+        ent.squashX = 1.24;
+        ent.squashY = 0.8;
+        addFloatingText(ent.x, ent.y - 24, 'GANTI!', '#fbbf24');
+      }
+    }
+
+    function triggerQuickPing(id) {
+      if (state.screen !== 'playing') return;
+      const labels = {
+        1: '📣 PANCING!',
+        2: '⚡ TEROBOS!',
+        3: '🛡️ TUTUP TENGAH!'
+      };
+      state.activePing = { id, label: labels[id] || '📣 SIAP!', timer: 2.2 };
+      sfx.playPing();
+
+      const lead = state.humanSide === 'attacker' ? state.attackers[state.controlledIndex] : state.defenders[state.controlledIndex];
+      if (lead) {
+        addFloatingText(lead.x, lead.y - 30, labels[id], '#fde047');
+      }
+    }
+
+    window.triggerBait = triggerBait;
+    window.triggerQuickPing = triggerQuickPing;
+    window.triggerTaunt = triggerTaunt;
+    window.switchControlledPlayer = switchControlledPlayer;
+
+    // -------------------- PARTICLES & FLOATING FEEDBACK --------------------
+    function spawnDust(x, y, color = 'rgba(254, 243, 199, 0.65)', count = 6) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 18 + Math.random() * 55;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 8,
+          r: 2.2 + Math.random() * 3.2,
+          color,
+          life: 0.28 + Math.random() * 0.24,
+          maxLife: 0.52
+        });
+      }
+    }
+
+    function spawnAfterimage(entity, tint) {
+      state.afterimages.push({
+        x: entity.x,
+        y: entity.y,
+        radius: entity.radius,
+        tint,
+        life: 0.18,
+        maxLife: 0.18
+      });
+    }
+
+    function addFloatingText(x, y, text, color = '#ffffff') {
+      state.floatingTexts.push({
+        x,
+        y,
+        text,
+        color,
+        life: 0.95,
+        maxLife: 0.95
+      });
+    }
+
+    // -------------------- MAIN SIMULATION UPDATE --------------------
+    function update(rawDt) {
+      if (state.screen !== 'playing') return;
+
+      if (state.pausedBannerTimer > 0) {
+        state.pausedBannerTimer -= rawDt;
+        if (state.pausedBannerTimer <= 0) {
+          const banner = document.getElementById('arenaBanner');
+          const card = document.getElementById('arenaBannerCard');
+          banner.classList.add('opacity-0');
+          card.classList.remove('scale-100');
+          card.classList.add('scale-95');
+        }
+        return;
+      }
+
+      if (state.hitStopTimer > 0) {
+        state.hitStopTimer -= rawDt;
+        return;
+      }
+
+      const timeScale = state.slowMoTimer > 0 ? 0.48 : 1.0;
+      if (state.slowMoTimer > 0) state.slowMoTimer = Math.max(0, state.slowMoTimer - rawDt);
+      const dt = Math.min(0.05, rawDt) * timeScale;
+
+      state.timeLeft -= dt;
+      const ceilSec = Math.ceil(state.timeLeft);
+      if (ceilSec !== state.lastSecondTick && ceilSec > 0) {
+        state.lastSecondTick = ceilSec;
+        if (ceilSec <= 10) sfx.playTick();
+      }
+      updateHudDisplay();
+
+      if (state.timeLeft <= 0) {
+        endHalfOrMatch();
+        return;
+      }
+
+      if (state.activePing) {
+        state.activePing.timer -= dt;
+        if (state.activePing.timer <= 0) state.activePing = null;
+      }
+
+      const { x: ax, y: ay, w: aw, h: ah, playTop, playBot, lines } = state.arena;
+      const diff = DIFFICULTY_PARAMS[state.difficulty];
+      const baseAttSpeed = 168;
+      const baseDefSpeed = 182;
+
+      // 1. UPDATE ATTACKERS
+      state.attackers.forEach((att, idx) => {
+        const isHuman = state.humanSide === 'attacker' && idx === state.controlledIndex;
+
+        if (att.dashTimer > 0) att.dashTimer = Math.max(0, att.dashTimer - dt);
+        if (att.dashCooldown > 0) att.dashCooldown = Math.max(0, att.dashCooldown - dt);
+        if (att.feintTimer > 0) {
+          att.feintTimer = Math.max(0, att.feintTimer - dt);
+          if (att.feintPhase === 1 && att.feintTimer < 0.17) {
+            att.feintPhase = 2;
+            att.feintDirX *= -1.15;
+            att.squashX = 0.78;
+            att.squashY = 1.26;
+          }
+        }
+        if (att.feintCooldown > 0) att.feintCooldown = Math.max(0, att.feintCooldown - dt);
+        if (att.tauntTimer > 0) att.tauntTimer = Math.max(0, att.tauntTimer - dt);
+        if (att.tauntCooldown > 0) att.tauntCooldown = Math.max(0, att.tauntCooldown - dt);
+        if (att.nearMissCooldown > 0) att.nearMissCooldown = Math.max(0, att.nearMissCooldown - dt);
+        if (att.aiBaitedTimer > 0) att.aiBaitedTimer = Math.max(0, att.aiBaitedTimer - dt);
+        if (att.aiThinkTimer > 0) att.aiThinkTimer = Math.max(0, att.aiThinkTimer - dt);
+        if (att.aiCommittedTimer > 0) att.aiCommittedTimer = Math.max(0, att.aiCommittedTimer - dt);
+
+        if (att.dashTimer <= 0 && att.feintTimer <= 0) {
+          att.stamina = Math.min(att.maxStamina, att.stamina + 24 * dt);
+        }
+
+        let targetVx = 0;
+        let targetVy = 0;
+
+        if (isHuman) {
+          const mv = getMovementVector();
+          const tauntFactor = att.tauntTimer > 0 ? 0.55 : 1.0;
+
+          if (Math.abs(mv.dx) > 0.4) {
+            const signX = Math.sign(mv.dx);
+            if (att.lastDirX !== 0 && signX !== att.lastDirX) {
+              att.wiggleFlips += 1;
+              att.wiggleTimer = 0.55;
+              if (att.wiggleFlips >= 2) {
+                att.wiggleFlips = 0;
+                state.defenders.forEach((def) => {
+                  if (Math.hypot(def.x - att.x, def.y - att.y) < 125 && def.unguardedTimer <= 0) {
+                    def.unguardedTimer = 0.58;
+                    addFloatingText(def.x, def.y - 24, 'GOYANG TIPU!', '#fde047');
+                  }
+                });
+              }
+            }
+            att.lastDirX = signX;
+          }
+          if (att.wiggleTimer > 0) {
+            att.wiggleTimer -= dt;
+            if (att.wiggleTimer <= 0) att.wiggleFlips = 0;
+          }
+
+          if (att.dashTimer > 0) {
+            const ddx = mv.dx === 0 && mv.dy === 0 ? att.facingX : mv.dx;
+            const ddy = mv.dx === 0 && mv.dy === 0 ? att.facingY : mv.dy;
+            targetVx = ddx * baseAttSpeed * 1.95;
+            targetVy = ddy * baseAttSpeed * 1.95;
+            if (Math.random() < 0.55) spawnAfterimage(att, 'rgba(251, 191, 36, 0.35)');
+          } else if (att.feintTimer > 0) {
+            targetVx = att.feintDirX * baseAttSpeed * 1.48;
+            targetVy = att.feintDirY * baseAttSpeed * 0.85;
+            if (Math.random() < 0.45) spawnAfterimage(att, 'rgba(253, 224, 71, 0.32)');
+          } else {
+            targetVx = mv.dx * baseAttSpeed * tauntFactor;
+            targetVy = mv.dy * baseAttSpeed * tauntFactor;
+          }
+        } else {
+          const isHumanDefending = state.humanSide === 'defender';
+          const rolePace = isHumanDefending ? 0.78 : 0.94;
+
+          if (att.entryWaitTimer > 0) {
+            att.entryWaitTimer -= dt;
+            att.aiStateText = 'Amati...';
+            const holdX = ax + aw * ((idx + 1) / (state.teamSize + 1));
+            targetVx = (holdX - att.x) * 2.2;
+            targetVy = 0;
+          } else {
+            const goalY = att.hasReachedTop ? playBot + (ay + ah - playBot) * 0.52 : ay + state.arena.topZoneH * 0.48;
+            const goingUp = !att.hasReachedTop;
+            const dirY = goingUp ? -1 : 1;
+
+            let nextLine = null;
+            let bestLineDist = Infinity;
+            lines.forEach((l) => {
+              if (l.type !== 'horizontal') return;
+              const d = goingUp ? att.y - l.y1 : l.y1 - att.y;
+              if (d > -6 && d < bestLineDist) {
+                bestLineDist = d;
+                nextLine = l;
+              }
+            });
+
+            let lineGuard = null;
+            if (nextLine) {
+              lineGuard = state.defenders.find((d) => d.lineIndex === nextLine.index);
+            }
+            const sodorLine = lines.find((l) => l.type === 'vertical');
+            const sodorGuard = sodorLine ? state.defenders.find((d) => d.lineIndex === sodorLine.index) : null;
+
+            const humanAtt = state.humanSide === 'attacker' ? state.attackers[state.controlledIndex] : null;
+            const humanLuring = humanAtt && (humanAtt.dashTimer > 0 || humanAtt.feintTimer > 0 || humanAtt.tauntTimer > 0);
+            const forceRush = !isHumanDefending && state.activePing && state.activePing.id === 2;
+            const forceBait = !isHumanDefending && state.activePing && state.activePing.id === 1;
+
+            let desiredX = ax + aw * (0.5 + att.aiLaneBias);
+            if (lineGuard) {
+              const leftSpace = lineGuard.x - ax;
+              const rightSpace = ax + aw - lineGuard.x;
+              desiredX =
+                leftSpace > rightSpace
+                  ? ax + Math.max(26, leftSpace * 0.45)
+                  : ax + aw - Math.max(26, rightSpace * 0.45);
+            }
+
+            if (forceBait && nextLine) {
+              att.aiStateText = 'Pancing!';
+              const baitSide = lineGuard && lineGuard.x > ax + aw * 0.5 ? ax + 34 : ax + aw - 34;
+              const holdY = nextLine.y1 - dirY * 38;
+              targetVx = (baitSide - att.x) * 3.0;
+              targetVy = (holdY - att.y) * 3.0;
+            } else if (att.aiBaitedTimer > 0) {
+              att.aiStateText = 'Terpancing!';
+              const trapX = Math.max(ax + 22, Math.min(ax + aw - 22, att.x + att.aiBaitedDirX * 72));
+              targetVx = Math.max(-baseAttSpeed * 0.85, Math.min(baseAttSpeed * 0.85, (trapX - att.x) * 3.8));
+              targetVy = dirY * baseAttSpeed * diff.aiSpeedMult * rolePace * 1.02;
+            } else if (nextLine && bestLineDist < 66 && lineGuard && !forceRush) {
+              const horizGap = Math.abs(lineGuard.x - att.x);
+              const requiredGap = isHumanDefending ? 78 : 66;
+              const sodorBlocked =
+                sodorLine &&
+                sodorGuard &&
+                Math.sign(desiredX - sodorLine.x1) !== Math.sign(att.x - sodorLine.x1) &&
+                Math.abs(sodorGuard.y - att.y) < 58;
+
+              const gapLooksOpen = (horizGap > requiredGap || lineGuard.unguardedTimer > 0 || humanLuring) && !sodorBlocked;
+
+              if (!gapLooksOpen && att.aiCommittedTimer <= 0) {
+                att.aiThinkTimer = Math.max(att.aiThinkTimer, isHumanDefending ? 0.55 : 0.28);
+                att.aiStateText = horizGap < 48 ? 'Mundur...' : 'Baca celah...';
+                const safeStandOff = isHumanDefending ? 46 : 38;
+                const holdY = nextLine.y1 - dirY * safeStandOff;
+                const probeShift = Math.sin(performance.now() * 0.0045 + idx * 1.7) * 16;
+                targetVx = Math.max(-baseAttSpeed * 0.72, Math.min(baseAttSpeed * 0.72, (desiredX + probeShift - att.x) * 2.8));
+                targetVy = (holdY - att.y) * 3.6;
+              } else if (att.aiCommittedTimer <= 0 && att.aiThinkTimer > 0) {
+                att.aiStateText = 'Intip celah...';
+                const safeStandOff = isHumanDefending ? 42 : 35;
+                const holdY = nextLine.y1 - dirY * safeStandOff;
+                targetVx = Math.max(-baseAttSpeed * 0.68, Math.min(baseAttSpeed * 0.68, (desiredX - att.x) * 2.6));
+                targetVy = (holdY - att.y) * 3.2;
+              } else {
+                if (att.aiCommittedTimer <= 0) {
+                  att.aiCommittedTimer = 0.65;
+                }
+                att.aiStateText = 'Terobos!';
+                targetVx = Math.max(-baseAttSpeed * 0.75, Math.min(baseAttSpeed * 0.75, (desiredX - att.x) * 3.0));
+                targetVy = dirY * baseAttSpeed * diff.aiSpeedMult * rolePace * 1.02;
+              }
+            } else if (isHumanDefending && att.aiThinkTimer > 0 && (att.y >= playBot - 16 || att.y <= playTop + 16)) {
+              att.aiStateText = 'Mikir...';
+              targetVx = Math.max(-baseAttSpeed * 0.5, Math.min(baseAttSpeed * 0.5, (desiredX - att.x) * 1.8));
+              targetVy = 0;
+            } else {
+              att.aiStateText = att.hasReachedTop ? 'Pulang!' : 'Maju';
+              targetVx = Math.max(-baseAttSpeed * 0.7, Math.min(baseAttSpeed * 0.7, (desiredX - att.x) * 2.4));
+              targetVy = dirY * baseAttSpeed * diff.aiSpeedMult * rolePace * 0.9;
+              if (Math.abs(goalY - att.y) < 12) targetVy = 0;
+            }
+          }
+        }
+
+        const isMovingInput = Math.hypot(targetVx, targetVy) > 8;
+        const accelRate = isMovingInput ? 16 : 11;
+        att.vx += (targetVx - att.vx) * Math.min(1, dt * accelRate);
+        att.vy += (targetVy - att.vy) * Math.min(1, dt * accelRate);
+        if (!isMovingInput && Math.hypot(att.vx, att.vy) < 4) {
+          att.vx = 0;
+          att.vy = 0;
+        }
+
+        att.x += att.vx * dt;
+        att.y += att.vy * dt;
+
+        att.x = Math.max(ax + att.radius + 4, Math.min(ax + aw - att.radius - 4, att.x));
+        att.y = Math.max(ay + att.radius + 4, Math.min(ay + ah - att.radius - 4, att.y));
+
+        updateCharacterRig(att, dt, baseAttSpeed, isMovingInput);
+
+        if (!att.hasReachedTop && att.y <= playTop - 6) {
+          att.hasReachedTop = true;
+          att.aiCommittedTimer = 0;
+          att.aiThinkTimer = state.humanSide === 'defender' ? 0.65 + Math.random() * 0.45 : 0.25;
+          att.squashX = 1.28;
+          att.squashY = 0.76;
+          sfx.playTurnaround();
+          spawnDust(att.x, att.y, '#34d399', 10);
+          addFloatingText(att.x, att.y - 24, 'BALIK! ⬇', '#34d399');
+        }
+
+        if (att.hasReachedTop && att.y >= playBot + 8) {
+          att.hasReachedTop = false;
+          att.aiCommittedTimer = 0;
+          att.entryWaitTimer = isHuman ? 0 : (state.humanSide === 'defender' ? 0.95 : 0.6);
+          att.aiThinkTimer = isHuman ? 0 : (state.humanSide === 'defender' ? 0.55 : 0.2);
+          att.squashX = 0.75;
+          att.squashY = 1.32;
+
+          if (state.humanSide === 'attacker') {
+            state.playerScore += 1;
+          } else {
+            state.aiScore += 1;
+          }
+          updateHudDisplay();
+          sfx.playScore(false);
+          spawnDust(att.x, att.y, '#fbbf24', 14);
+          addFloatingText(att.x, att.y - 28, '+1 POIN! 🎉', '#fbbf24');
+        }
+      });
+
+      // 2. UPDATE DEFENDERS
+      state.defenders.forEach((def, idx) => {
+        const isHuman = state.humanSide === 'defender' && idx === state.controlledIndex;
+        const line = lines[def.lineIndex] || lines[0];
+
+        if (def.lungeTimer > 0) def.lungeTimer = Math.max(0, def.lungeTimer - dt);
+        if (def.lungeCooldown > 0) def.lungeCooldown = Math.max(0, def.lungeCooldown - dt);
+        if (def.feintTimer > 0) {
+          def.feintTimer = Math.max(0, def.feintTimer - dt);
+          if (def.feintPhase === 1 && def.feintTimer < 0.17) {
+            def.feintPhase = 2;
+            def.feintDirX *= -1.15;
+            def.feintDirY *= -1.15;
+            def.squashX = 0.78;
+            def.squashY = 1.26;
+          }
+        }
+        if (def.feintCooldown > 0) def.feintCooldown = Math.max(0, def.feintCooldown - dt);
+        if (def.jumpCooldown > 0) def.jumpCooldown = Math.max(0, def.jumpCooldown - dt);
+        if (def.jumpTimer > 0) def.jumpTimer = Math.max(0, def.jumpTimer - dt);
+        if (def.tauntTimer > 0) def.tauntTimer = Math.max(0, def.tauntTimer - dt);
+        if (def.tauntCooldown > 0) def.tauntCooldown = Math.max(0, def.tauntCooldown - dt);
+        if (def.unguardedTimer > 0) def.unguardedTimer = Math.max(0, def.unguardedTimer - dt);
+
+        if (def.lungeTimer <= 0 && def.feintTimer <= 0) {
+          def.stamina = Math.min(def.maxStamina, def.stamina + 25 * dt);
+        }
+
+        let targetVx = 0;
+        let targetVy = 0;
+
+        if (isHuman) {
+          const mv = getMovementVector();
+          const tauntFactor = def.tauntTimer > 0 ? 0.55 : 1.0;
+
+          if (line.type === 'horizontal' && Math.abs(mv.dx) > 0.4) {
+            const signX = Math.sign(mv.dx);
+            if (def.lastDirX !== 0 && signX !== def.lastDirX) {
+              def.wiggleFlips += 1;
+              def.wiggleTimer = 0.55;
+              if (def.wiggleFlips >= 2) {
+                def.wiggleFlips = 0;
+                state.attackers.forEach((att) => {
+                  if (Math.hypot(att.x - def.x, att.y - def.y) < 130 && att.aiBaitedTimer <= 0) {
+                    att.aiBaitedTimer = 0.65;
+                    att.aiBaitedDirX = -signX;
+                    addFloatingText(att.x, att.y - 24, 'GOYANG TIPU!', '#7dd3fc');
+                  }
+                });
+              }
+            }
+            def.lastDirX = signX;
+          }
+          if (def.wiggleTimer > 0) {
+            def.wiggleTimer -= dt;
+            if (def.wiggleTimer <= 0) def.wiggleFlips = 0;
+          }
+
+          if (def.lungeTimer > 0) {
+            targetVx = def.lungeDirX * baseDefSpeed * 2.05;
+            targetVy = def.lungeDirY * baseDefSpeed * 2.05;
+            if (Math.random() < 0.55) spawnAfterimage(def, 'rgba(56, 189, 248, 0.35)');
+          } else if (def.feintTimer > 0) {
+            targetVx = def.feintDirX * baseDefSpeed * 1.48;
+            targetVy = def.feintDirY * baseDefSpeed * 1.48;
+            if (Math.random() < 0.45) spawnAfterimage(def, 'rgba(125, 211, 252, 0.32)');
+          } else if (line.type === 'horizontal') {
+            targetVx = mv.dx * baseDefSpeed * tauntFactor;
+            targetVy = 0;
+          } else {
+            targetVx = 0;
+            targetVy = mv.dy * baseDefSpeed * tauntFactor;
+          }
+        } else {
+          let threat = null;
+          let minThreatDist = Infinity;
+          state.attackers.forEach((att) => {
+            const distToLine = line.type === 'horizontal' ? Math.abs(att.y - line.y1) : Math.abs(att.x - line.x1);
+            if (distToLine < minThreatDist) {
+              minThreatDist = distToLine;
+              threat = att;
+            }
+          });
+
+          const coverCenter = state.humanSide === 'defender' && state.activePing && state.activePing.id === 3;
+
+          if (def.lungeTimer > 0) {
+            targetVx = def.lungeDirX * baseDefSpeed * 1.9;
+            targetVy = def.lungeDirY * baseDefSpeed * 1.9;
+          } else if (line.type === 'horizontal') {
+            if (def.unguardedTimer <= 0) {
+              def.aiReactionTimer -= dt;
+              if (def.aiReactionTimer <= 0) {
+                def.aiReactionTimer = diff.reactionDelay;
+                if (coverCenter) {
+                  def.aiTargetPos = ax + aw * 0.5;
+                } else if (threat && minThreatDist < 170) {
+                  def.aiTargetPos = Math.max(line.x1 + 18, Math.min(line.x2 - 18, threat.x));
+                } else {
+                  def.aiTargetPos = ax + aw * 0.5 + Math.sin(performance.now() * 0.002 + idx) * (aw * 0.25);
+                }
+              }
+            }
+            const dx = def.aiTargetPos - def.x;
+            targetVx = Math.max(-baseDefSpeed * diff.aiSpeedMult, Math.min(baseDefSpeed * diff.aiSpeedMult, dx * 4.4));
+
+            if (
+              threat &&
+              minThreatDist < 22 &&
+              Math.abs(threat.x - def.x) < 46 &&
+              Math.abs(threat.x - def.x) > 16 &&
+              def.lungeCooldown <= 0 &&
+              def.unguardedTimer <= 0 &&
+              Math.random() < diff.lungeChance * dt * 4
+            ) {
+              def.lungeTimer = 0.2;
+              def.lungeCooldown = 1.05;
+              def.lungeDirX = Math.sign(threat.x - def.x);
+              def.lungeDirY = 0;
+            }
+          } else {
+            def.aiReactionTimer -= dt;
+            if (def.aiReactionTimer <= 0) {
+              def.aiReactionTimer = diff.reactionDelay;
+              if (threat && minThreatDist < 150) {
+                def.aiTargetPos = Math.max(line.y1 + 18, Math.min(line.y2 - 18, threat.y));
+              } else {
+                def.aiTargetPos = (line.y1 + line.y2) * 0.5;
+              }
+            }
+            const dy = def.aiTargetPos - def.y;
+            targetVy = Math.max(-baseDefSpeed * diff.aiSpeedMult, Math.min(baseDefSpeed * diff.aiSpeedMult, dy * 4.4));
+          }
+        }
+
+        const isDefMoving = Math.hypot(targetVx, targetVy) > 8;
+        const defAccel = isDefMoving ? 17 : 12;
+        def.vx += (targetVx - def.vx) * Math.min(1, dt * defAccel);
+        def.vy += (targetVy - def.vy) * Math.min(1, dt * defAccel);
+        if (!isDefMoving && Math.hypot(def.vx, def.vy) < 4) {
+          def.vx = 0;
+          def.vy = 0;
+        }
+
+        def.x += def.vx * dt;
+        def.y += def.vy * dt;
+
+        if (line.type === 'horizontal') {
+          def.y = line.y1;
+          def.x = Math.max(line.x1 + 16, Math.min(line.x2 - 16, def.x));
+        } else {
+          def.x = line.x1;
+          def.y = Math.max(line.y1 + 16, Math.min(line.y2 - 16, def.y));
+        }
+
+        updateCharacterRig(def, dt, baseDefSpeed, isDefMoving);
+      });
+
+      // 3. TAG & NEAR-MISS COLLISION DETECTION
+      state.attackers.forEach((att) => {
+        if (att.y < playTop + 4 || att.y > playBot - 4) return;
+
+        state.defenders.forEach((def) => {
+          const dist = Math.hypot(att.x - def.x, att.y - def.y);
+          const tagDist = att.radius + def.radius + (def.lungeTimer > 0 ? 5 : 0);
+
+          if (dist <= tagDist) {
+            sfx.playTag();
+            state.hitStopTimer = 0.065;
+            state.tagRings.push({ x: att.x, y: att.y, r: 10, maxR: 54, life: 0.38, maxLife: 0.38 });
+            spawnDust(att.x, att.y, '#f87171', 14);
+            addFloatingText(att.x, att.y - 24, 'KENA! ✋', '#f87171');
+
+            if (state.humanSide === 'defender') {
+              state.playerScore += 1;
+              updateHudDisplay();
+              addFloatingText(def.x, def.y - 32, '+1 TANGKAP!', '#38bdf8');
+            }
+
+            att.x = ax + aw * ((att.id + 1) / (state.teamSize + 1));
+            att.y = playBot + (ay + ah - playBot) * 0.52;
+            att.vx = 0;
+            att.vy = 0;
+            att.hasReachedTop = false;
+            att.dashTimer = 0;
+            att.feintTimer = 0;
+            att.aiCommittedTimer = 0;
+            att.entryWaitTimer =
+              state.humanSide === 'attacker' && att.id === state.controlledIndex
+                ? 0
+                : (state.humanSide === 'defender' ? 1.1 : 0.75);
+            att.aiThinkTimer = state.humanSide === 'defender' ? 0.65 : 0.25;
+          } else if (dist <= tagDist + 16 && att.nearMissCooldown <= 0 && (att.dashTimer > 0 || att.feintTimer > 0)) {
+            att.nearMissCooldown = 1.4;
+            state.slowMoTimer = 0.14;
+            sfx.playNearMiss();
+            addFloatingText(att.x, att.y - 24, 'NYARIS! ⚡', '#fde047');
+          }
+        });
+      });
+
+      // 4. UPDATE PARTICLES, AFTERIMAGES, LOCAL TAG RINGS & FLOATING TEXTS
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) state.particles.splice(i, 1);
+      }
+
+      for (let i = state.afterimages.length - 1; i >= 0; i--) {
+        state.afterimages[i].life -= dt;
+        if (state.afterimages[i].life <= 0) state.afterimages.splice(i, 1);
+      }
+
+      for (let i = state.tagRings.length - 1; i >= 0; i--) {
+        const tr = state.tagRings[i];
+        tr.life -= dt;
+        tr.r = 10 + (1 - Math.max(0, tr.life) / tr.maxLife) * (tr.maxR - 10);
+        if (tr.life <= 0) state.tagRings.splice(i, 1);
+      }
+
+      for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = state.floatingTexts[i];
+        ft.y -= 28 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+      }
+    }
+
+    // -------------------- RENDERING: ARENA & 2.5D ARTICULATED CHARACTERS --------------------
+    function render() {
+      if (state.screen !== 'playing') return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const viewW = canvas.width / dpr;
+      const viewH = canvas.height / dpr;
+
+      ctx.clearRect(0, 0, viewW, viewH);
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, viewH);
+      bgGrad.addColorStop(0, '#5c2415');
+      bgGrad.addColorStop(0.5, '#7c3419');
+      bgGrad.addColorStop(1, '#45180d');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      drawArena();
+
+      state.afterimages.forEach((img) => {
+        const alpha = Math.max(0, img.life / img.maxLife) * 0.65;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = img.tint;
+        ctx.beginPath();
+        ctx.arc(img.x, img.y, img.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      state.tagRings.forEach((tr) => {
+        const alpha = Math.max(0, tr.life / tr.maxLife);
+        ctx.save();
+        ctx.strokeStyle = `rgba(248, 113, 113, ${alpha * 0.85})`;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(tr.x, tr.y, tr.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      state.particles.forEach((p) => {
+        const alpha = Math.max(0, p.life / p.maxLife);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      const allChars = [...state.defenders, ...state.attackers].sort((a, b) => a.y - b.y);
+      allChars.forEach((ent) => {
+        const isControlled =
+          (ent.role === 'attacker' && state.humanSide === 'attacker' && ent.id === state.controlledIndex) ||
+          (ent.role === 'defender' && state.humanSide === 'defender' && ent.id === state.controlledIndex);
+        drawArticulatedCharacter(ctx, ent, isControlled);
+      });
+
+      state.floatingTexts.forEach((ft) => {
+        const alpha = Math.min(1, (ft.life / ft.maxLife) * 1.4);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.font = '800 12px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(15, 10, 8, 0.85)';
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      });
+    }
+
+    function drawArena() {
+      const { x, y, w, h, topZoneH, botZoneH, playTop, playBot, lines } = state.arena;
+
+      const courtGrad = ctx.createLinearGradient(x, y, x, y + h);
+      courtGrad.addColorStop(0, '#b4532a');
+      courtGrad.addColorStop(0.5, '#c26032');
+      courtGrad.addColorStop(1, '#9a411f');
+      ctx.fillStyle = courtGrad;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 14);
+      ctx.fill();
+
+      state.courtPebbles.forEach((pb) => {
+        ctx.fillStyle = `rgba(45, 16, 8, ${pb.alpha})`;
+        ctx.beginPath();
+        ctx.arc(pb.x, pb.y, pb.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, topZoneH, [14, 14, 0, 0]);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.2)';
+      ctx.beginPath();
+      ctx.roundRect(x, playBot, w, botZoneH, [0, 0, 14, 14]);
+      ctx.fill();
+
+      ctx.save();
+      ctx.font = '800 11px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(209, 250, 229, 0.72)';
+      ctx.fillText('▲ ZONA UJUNG (SENTUH LALU BALIK!) ▲', x + w / 2, y + topZoneH * 0.56);
+      ctx.fillStyle = 'rgba(254, 243, 199, 0.72)';
+      ctx.fillText('▼ MARKAS AWAL & GARIS FINIS ▼', x + w / 2, playBot + botZoneH * 0.58);
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 251, 235, 0.88)';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 14);
+      ctx.stroke();
+
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(x, playTop);
+      ctx.lineTo(x + w, playTop);
+      ctx.moveTo(x, playBot);
+      ctx.lineTo(x + w, playBot);
+      ctx.stroke();
+
+      lines.forEach((l) => {
+        ctx.strokeStyle = l.type === 'vertical' ? 'rgba(253, 224, 71, 0.92)' : 'rgba(255, 255, 255, 0.92)';
+        ctx.lineWidth = l.type === 'vertical' ? 4.5 : 4;
+        ctx.beginPath();
+        ctx.moveTo(l.x1, l.y1);
+        ctx.lineTo(l.x2, l.y2);
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      state.decorations.forEach((d) => {
+        if (d.type === 'tree') {
+          ctx.fillStyle = 'rgba(20, 83, 45, 0.65)';
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(34, 197, 94, 0.55)';
+          ctx.beginPath();
+          ctx.arc(d.x - 4, d.y - 4, d.r * 0.72, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.ellipse(d.x - 4, d.y, 3.5, 6.5, 0.2, 0, Math.PI * 2);
+          ctx.ellipse(d.x + 5, d.y + 1, 3.5, 6.5, -0.15, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+    }
+
+    function drawArticulatedCharacter(targetCtx, ent, isControlled) {
+      const app = ent.appearance || getTeamUniform(ent.role);
+      const jumpArc =
+        ent.jumpTimer > 0 ? Math.sin((1 - ent.jumpTimer / ent.jumpDuration) * Math.PI) * 24 : 0;
+
+      const bodyX = ent.x;
+      const bodyY = ent.y - jumpArc;
+      const fLen = Math.hypot(ent.facingX, ent.facingY) || 1;
+      const fx = ent.facingX / fLen;
+      const fy = ent.facingY / fLen;
+      const rightX = -fy;
+      const rightY = fx;
+
+      const stride = Math.sin(ent.stridePhase) * ent.gaitBlend;
+      const idleBreath = Math.sin(performance.now() * 0.005 + ent.id) * 0.03 * (1 - ent.gaitBlend);
+      const tauntWiggle = ent.tauntTimer > 0 ? Math.sin(performance.now() * 0.038) * 4.5 : 0;
+
+      targetCtx.save();
+
+      // 1. Ground Shadow
+      targetCtx.fillStyle = 'rgba(15, 6, 4, 0.38)';
+      targetCtx.beginPath();
+      targetCtx.ellipse(ent.x, ent.y + 12, 13 * (1 - jumpArc * 0.01), 6.2, 0, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      // 2. Controlled Player Selection Ring & Stamina Arc
+      if (isControlled) {
+        targetCtx.strokeStyle = '#fde047';
+        targetCtx.lineWidth = 2.4;
+        targetCtx.beginPath();
+        targetCtx.ellipse(ent.x, ent.y + 12, 17, 8.5, 0, 0, Math.PI * 2);
+        targetCtx.stroke();
+
+        const stamRatio = Math.max(0, Math.min(1, ent.stamina / ent.maxStamina));
+        targetCtx.strokeStyle = stamRatio > 0.3 ? '#34d399' : '#f87171';
+        targetCtx.lineWidth = 2.6;
+        targetCtx.beginPath();
+        targetCtx.arc(ent.x, ent.y + 12, 19, Math.PI * 0.15, Math.PI * 0.15 + Math.PI * 0.7 * stamRatio);
+        targetCtx.stroke();
+      }
+
+      // 3. Sandal Jepit Footsteps
+      [-1, 1].forEach((side) => {
+        const stepOffset = stride * side * 7.5;
+        const lift = Math.max(0, -stride * side) * 3.2;
+        const footX = bodyX + rightX * side * 5.5 + fx * stepOffset;
+        const footY = bodyY + 10 + fy * stepOffset - lift;
+
+        targetCtx.fillStyle = '#f8fafc';
+        targetCtx.beginPath();
+        targetCtx.ellipse(footX, footY, 4.2, 2.7, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.strokeStyle = app.sandalColor || '#16a34a';
+        targetCtx.lineWidth = 1.6;
+        targetCtx.beginPath();
+        targetCtx.moveTo(footX - 2, footY);
+        targetCtx.lineTo(footX, footY - 1.5);
+        targetCtx.lineTo(footX + 2, footY);
+        targetCtx.stroke();
+      });
+
+      // 4. Verlet Headband Tails
+      if (app.headwear === 'udeng' || app.headwear === 'iket' || app.headwear === 'pita') {
+        ent.udengTails.forEach((tail) => {
+          targetCtx.strokeStyle = app.accentColor || '#fbbf24';
+          targetCtx.lineWidth = 3.2;
+          targetCtx.lineCap = 'round';
+          targetCtx.beginPath();
+          targetCtx.moveTo(tail[0].x, tail[0].y - jumpArc);
+          for (let i = 1; i < tail.length; i++) {
+            targetCtx.lineTo(tail[i].x, tail[i].y - jumpArc);
+          }
+          targetCtx.stroke();
+        });
+      }
+
+      // 5. Torso & Costume
+      targetCtx.save();
+      targetCtx.translate(bodyX + tauntWiggle, bodyY);
+      targetCtx.rotate(ent.leanX + (ent.tauntTimer > 0 ? Math.sin(performance.now() * 0.032) * 0.16 : 0));
+      targetCtx.scale(ent.squashX + idleBreath, ent.squashY - idleBreath);
+
+      if (ent.role === 'defender') {
+        targetCtx.strokeStyle = 'rgba(186, 230, 253, 0.35)';
+        targetCtx.lineWidth = 2;
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, 16, 0, Math.PI * 2);
+        targetCtx.stroke();
+      }
+
+      targetCtx.fillStyle = app.primaryColor;
+      targetCtx.strokeStyle = '#1c1917';
+      targetCtx.lineWidth = 1.8;
+      targetCtx.beginPath();
+      targetCtx.roundRect(-11, -9, 22, 18, 8);
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      drawOutfitMotif(targetCtx, app.outfit, app.accentColor);
+
+      [-1, 1].forEach((side) => {
+        const armSwing = -stride * side * 6;
+        const tauntWave = ent.tauntTimer > 0 && side === 1 ? -7 + Math.sin(performance.now() * 0.04) * 3 : 0;
+        const handX = side * 12.5;
+        const handY = armSwing + tauntWave;
+
+        targetCtx.fillStyle = app.skin;
+        targetCtx.strokeStyle = '#1c1917';
+        targetCtx.lineWidth = 1.4;
+        targetCtx.beginPath();
+        targetCtx.arc(handX, handY, 3.6, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+      });
+
+      targetCtx.fillStyle = app.skin;
+      targetCtx.strokeStyle = '#1c1917';
+      targetCtx.lineWidth = 1.7;
+      targetCtx.beginPath();
+      targetCtx.arc(0, -10, 8.6, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      const eyeShiftX = fx * 2.2;
+      const eyeShiftY = fy * 1.5;
+      targetCtx.fillStyle = '#1c1917';
+      if (ent.tauntTimer > 0) {
+        targetCtx.lineWidth = 1.6;
+        targetCtx.beginPath();
+        targetCtx.moveTo(-4.5 + eyeShiftX, -10 + eyeShiftY);
+        targetCtx.lineTo(-2 + eyeShiftX, -11 + eyeShiftY);
+        targetCtx.moveTo(4.5 + eyeShiftX, -10 + eyeShiftY);
+        targetCtx.lineTo(2 + eyeShiftX, -11 + eyeShiftY);
+        targetCtx.stroke();
+      } else {
+        targetCtx.beginPath();
+        targetCtx.arc(-3 + eyeShiftX, -10 + eyeShiftY, 1.45, 0, Math.PI * 2);
+        targetCtx.arc(3 + eyeShiftX, -10 + eyeShiftY, 1.45, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+
+      drawHeadwear(targetCtx, app.headwear, app.primaryColor, app.accentColor);
+      targetCtx.restore();
+
+      // 6. Status Badges & Nameplate in Match
+      if (state.screen === 'playing') {
+        if (ent.role === 'attacker' && ent.hasReachedTop) {
+          drawPillTag(targetCtx, bodyX, bodyY - 27, 'BALIK! ⬇', '#059669', '#ecfdf5');
+        } else if (ent.tauntTimer > 0 && ent.tauntText) {
+          drawPillTag(targetCtx, bodyX, bodyY - 29, ent.tauntText, '#f59e0b', '#1c1917');
+        } else if (state.onlineRoom && ent.playerName) {
+          drawPillTag(
+            targetCtx,
+            bodyX,
+            bodyY - 26,
+            ent.playerName,
+            isControlled ? 'rgba(217, 119, 6, 0.92)' : 'rgba(28, 25, 23, 0.78)',
+            isControlled ? '#ffffff' : '#fde68a'
+          );
+        } else if (!isControlled && ent.role === 'attacker' && ent.aiStateText) {
+          drawPillTag(targetCtx, bodyX, bodyY - 26, ent.aiStateText, 'rgba(28, 25, 23, 0.78)', '#fde68a');
+        }
+      }
+
+      targetCtx.restore();
+    }
+
+    function drawOutfitMotif(targetCtx, outfit, accentColor) {
+      targetCtx.save();
+      targetCtx.fillStyle = accentColor;
+      targetCtx.strokeStyle = accentColor;
+
+      if (outfit === 'kaos_kampung') {
+        targetCtx.fillRect(-10, -2, 20, 4.5);
+      } else if (outfit === 'batik_parang') {
+        targetCtx.lineWidth = 1.6;
+        targetCtx.beginPath();
+        targetCtx.moveTo(-8, -5);
+        targetCtx.lineTo(2, 5);
+        targetCtx.moveTo(-2, -6);
+        targetCtx.lineTo(8, 4);
+        targetCtx.stroke();
+      } else if (outfit === 'batik_kawung') {
+        [[-3.5, -2], [3.5, -2], [-3.5, 3.5], [3.5, 3.5]].forEach(([cx, cy]) => {
+          targetCtx.beginPath();
+          targetCtx.arc(cx, cy, 1.8, 0, Math.PI * 2);
+          targetCtx.fill();
+        });
+      } else if (outfit === 'surjan_lurik') {
+        targetCtx.lineWidth = 1.4;
+        [-6, -2, 2, 6].forEach((lx) => {
+          targetCtx.beginPath();
+          targetCtx.moveTo(lx, -7);
+          targetCtx.lineTo(lx, 7);
+          targetCtx.stroke();
+        });
+      } else if (outfit === 'baju_silat') {
+        targetCtx.lineWidth = 1.8;
+        targetCtx.beginPath();
+        targetCtx.moveTo(-5, -8);
+        targetCtx.lineTo(0, -1);
+        targetCtx.lineTo(5, -8);
+        targetCtx.stroke();
+        targetCtx.fillRect(-10, 3.5, 20, 3.5);
+      } else if (outfit === 'kebaya_modern') {
+        targetCtx.lineWidth = 2.6;
+        targetCtx.beginPath();
+        targetCtx.moveTo(-8, -7);
+        targetCtx.lineTo(8, 7);
+        targetCtx.stroke();
+      }
+      targetCtx.restore();
+    }
+
+    function drawHeadwear(targetCtx, headwear, primaryColor, accentColor) {
+      targetCtx.save();
+      if (headwear === 'udeng') {
+        targetCtx.fillStyle = accentColor;
+        targetCtx.beginPath();
+        targetCtx.roundRect(-9.2, -16.5, 18.4, 4.8, 2.5);
+        targetCtx.fill();
+        targetCtx.fillStyle = primaryColor;
+        targetCtx.beginPath();
+        targetCtx.arc(0, -15, 2.8, 0, Math.PI * 2);
+        targetCtx.fill();
+      } else if (headwear === 'blangkon') {
+        targetCtx.fillStyle = '#78350f';
+        targetCtx.strokeStyle = accentColor;
+        targetCtx.lineWidth = 1.4;
+        targetCtx.beginPath();
+        targetCtx.arc(0, -12, 8.8, Math.PI, 0);
+        targetCtx.fill();
+        targetCtx.stroke();
+      } else if (headwear === 'iket') {
+        targetCtx.fillStyle = accentColor;
+        targetCtx.beginPath();
+        targetCtx.moveTo(-9, -13);
+        targetCtx.lineTo(0, -19.5);
+        targetCtx.lineTo(9, -13);
+        targetCtx.closePath();
+        targetCtx.fill();
+      } else if (headwear === 'songkok') {
+        targetCtx.fillStyle = '#0f172a';
+        targetCtx.strokeStyle = accentColor;
+        targetCtx.lineWidth = 1.2;
+        targetCtx.beginPath();
+        targetCtx.roundRect(-7.5, -20.5, 15, 7.5, 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+      } else if (headwear === 'pita') {
+        targetCtx.fillStyle = '#1c1917';
+        targetCtx.beginPath();
+        targetCtx.arc(0, -18.5, 4.2, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.fillStyle = accentColor;
+        targetCtx.beginPath();
+        targetCtx.arc(-3.5, -16.5, 2.3, 0, Math.PI * 2);
+        targetCtx.arc(3.5, -16.5, 2.3, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+      targetCtx.restore();
+    }
+
+    function drawPillTag(targetCtx, x, y, text, bg, fg) {
+      targetCtx.save();
+      targetCtx.font = '800 9.5px "Plus Jakarta Sans", sans-serif';
+      const padX = 6;
+      const w = targetCtx.measureText(text).width + padX * 2;
+      const h = 15;
+      targetCtx.fillStyle = bg;
+      targetCtx.beginPath();
+      targetCtx.roundRect(x - w / 2, y - h / 2, w, h, 7);
+      targetCtx.fill();
+
+      targetCtx.fillStyle = fg;
+      targetCtx.textAlign = 'center';
+      targetCtx.textBaseline = 'middle';
+      targetCtx.fillText(text, x, y + 0.5);
+      targetCtx.restore();
+    }
+
+    // -------------------- LOBBY UI & LIVE CHARACTER CREATOR --------------------
+    const previewCanvas = document.getElementById('charPreviewCanvas');
+    const previewCtx = previewCanvas ? previewCanvas.getContext('2d') : null;
+    const miniSummaryCanvas = document.getElementById('miniSummaryCharCanvas');
+    const miniSummaryCtx = miniSummaryCanvas ? miniSummaryCanvas.getContext('2d') : null;
+
+    function updateCompactCharacterSummary() {
+      const c = state.customCharacter;
+      const nameEl = document.getElementById('summaryCharName');
+      const descEl = document.getElementById('summaryCharDesc');
+      if (nameEl) nameEl.textContent = c.name || 'Bima';
+      if (descEl) {
+        descEl.textContent = `${HEADWEAR_LABELS[c.headwear] || 'Udeng'} • ${OUTFIT_LABELS[c.outfit] || 'Kaos 17-an'}`;
+      }
+    }
+
+    function switchLobbyMainTab(tab) {
+      state.lobbyTab = tab;
+      const tabSolo = document.getElementById('tabSoloMode');
+      const tabOnline = document.getElementById('tabOnlineMode');
+      const soloSec = document.getElementById('soloLobbySection');
+      const onlineSec = document.getElementById('onlineLobbySection');
+      const studioSec = document.getElementById('characterStudioSection');
+      const summaryBar = document.getElementById('compactCharSummaryBar');
+
+      if (tab === 'solo') {
+        tabSolo.classList.add('active');
+        tabSolo.classList.remove('text-amber-200/80');
+        tabOnline.classList.remove('active');
+        tabOnline.classList.add('text-amber-200/80');
+
+        soloSec.classList.remove('hidden');
+        onlineSec.classList.add('hidden');
+        studioSec.classList.remove('hidden');
+        summaryBar.classList.add('hidden');
+      } else {
+        tabOnline.classList.add('active');
+        tabOnline.classList.remove('text-amber-200/80');
+        tabSolo.classList.remove('active');
+        tabSolo.classList.add('text-amber-200/80');
+
+        soloSec.classList.add('hidden');
+        onlineSec.classList.remove('hidden');
+        summaryBar.classList.remove('hidden');
+        if (!state.studioExpandedInOnline) {
+          studioSec.classList.add('hidden');
+          document.getElementById('btnToggleStudioLabel').textContent = 'Ubah Kostum & Karakter';
+        }
+        updateCompactCharacterSummary();
+        renderPublicRoomsList();
+      }
+      sfx.playPing();
+    }
+
+    function initCharacterCreatorUI() {
+      loadCustomCharacter();
+      updateCompactCharacterSummary();
+
+      const nameInput = document.getElementById('charNameInput');
+      if (nameInput) {
+        nameInput.value = state.customCharacter.name || 'Bima';
+        nameInput.addEventListener('input', (e) => {
+          state.customCharacter.name = e.target.value.trim() || 'Bima';
+          saveCustomCharacter();
+        });
+      }
+
+      renderColorSwatches('primaryColorSelector', CUSTOM_PALETTES.primary, 'primaryColor');
+      renderColorSwatches('accentColorSelector', CUSTOM_PALETTES.accent, 'accentColor');
+      renderColorSwatches('skinColorSelector', CUSTOM_PALETTES.skin, 'skin');
+      renderColorSwatches('sandalColorSelector', CUSTOM_PALETTES.sandal, 'sandalColor');
+
+      document.querySelectorAll('#headwearSelector button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.customCharacter.headwear = btn.dataset.headwear;
+          syncCharacterCreatorActiveStates();
+          saveCustomCharacter();
+        });
+      });
+
+      document.querySelectorAll('#outfitSelector button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.customCharacter.outfit = btn.dataset.outfit;
+          syncCharacterCreatorActiveStates();
+          saveCustomCharacter();
+        });
+      });
+
+      document.querySelectorAll('#charPresetSelector button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const preset = CHARACTER_PRESETS[btn.dataset.preset];
+          if (!preset) return;
+          Object.assign(state.customCharacter, preset);
+          if (nameInput) nameInput.value = state.customCharacter.name;
+          syncCharacterCreatorActiveStates();
+          saveCustomCharacter();
+          sfx.playPing();
+        });
+      });
+
+      document.getElementById('btnRandomChar')?.addEventListener('click', () => {
+        state.customCharacter = generateRandomNusantaraAppearance(RANDOM_HERO_NAMES);
+        if (nameInput) nameInput.value = state.customCharacter.name;
+        syncCharacterCreatorActiveStates();
+        saveCustomCharacter();
+        sfx.playPing();
+      });
+
+      document.getElementById('btnPreviewRun')?.addEventListener('click', () => {
+        state.previewRunMode = !state.previewRunMode;
+        sfx.playFootstep(state.previewRunMode);
+      });
+
+      document.getElementById('btnPreviewTaunt')?.addEventListener('click', () => {
+        if (state.previewEntity) {
+          state.previewEntity.tauntTimer = 0.85;
+          state.previewEntity.tauntText = TAUNT_LINES_ATTACKER[Math.floor(Math.random() * TAUNT_LINES_ATTACKER.length)];
+          sfx.playTaunt(true);
+        }
+      });
+
+      state.previewEntity = {
+        id: 0,
+        role: 'attacker',
+        appearance: state.customCharacter,
+        x: 80,
+        y: 86,
+        vx: 0,
+        vy: 0,
+        radius: 14,
+        stamina: 100,
+        maxStamina: 100,
+        hasReachedTop: false,
+        ...createCharacterRigState(80, 86, 1)
+      };
+
+      state.miniSummaryEntity = {
+        id: 0,
+        role: 'attacker',
+        appearance: state.customCharacter,
+        x: 24,
+        y: 28,
+        vx: 0,
+        vy: 0,
+        radius: 14,
+        stamina: 100,
+        maxStamina: 100,
+        hasReachedTop: false,
+        ...createCharacterRigState(24, 28, 1)
+      };
+
+      syncCharacterCreatorActiveStates();
+    }
+
+    function renderColorSwatches(containerId, palette, propKey) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
+      palette.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = item.label;
+        btn.dataset.hex = item.hex;
+        btn.className = 'w-6 h-6 rounded-full border-2 border-white/30 transition-transform hover:scale-110 cursor-pointer';
+        btn.style.backgroundColor = item.hex;
+        btn.addEventListener('click', () => {
+          state.customCharacter[propKey] = item.hex;
+          syncCharacterCreatorActiveStates();
+          saveCustomCharacter();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function syncCharacterCreatorActiveStates() {
+      document.querySelectorAll('#headwearSelector button').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.headwear === state.customCharacter.headwear);
+      });
+      document.querySelectorAll('#outfitSelector button').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.outfit === state.customCharacter.outfit);
+      });
+
+      const swatchGroups = [
+        ['primaryColorSelector', 'primaryColor'],
+        ['accentColorSelector', 'accentColor'],
+        ['skinColorSelector', 'skin'],
+        ['sandalColorSelector', 'sandalColor']
+      ];
+      swatchGroups.forEach(([id, key]) => {
+        document.querySelectorAll(`#${id} button`).forEach((btn) => {
+          const isMatch = btn.dataset.hex?.toLowerCase() === (state.customCharacter[key] || '').toLowerCase();
+          btn.style.outline = isMatch ? '2px solid #fbbf24' : 'none';
+          btn.style.outlineOffset = '2px';
+        });
+      });
+    }
+
+    function renderCharacterPreview(dt) {
+      if (state.screen !== 'lobby') return;
+
+      // 1. Main Studio Preview Canvas
+      if (previewCanvas && previewCtx && state.previewEntity) {
+        const rect = previewCanvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          if (previewCanvas.width !== Math.floor(rect.width * dpr)) {
+            previewCanvas.width = Math.floor(rect.width * dpr);
+            previewCanvas.height = Math.floor(rect.height * dpr);
+          }
+          previewCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const w = rect.width;
+          const h = rect.height;
+          previewCtx.clearRect(0, 0, w, h);
+
+          const grad = previewCtx.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, '#7c3419');
+          grad.addColorStop(1, '#b4532a');
+          previewCtx.fillStyle = grad;
+          previewCtx.fillRect(0, 0, w, h);
+
+          previewCtx.strokeStyle = 'rgba(255, 251, 235, 0.8)';
+          previewCtx.lineWidth = 3;
+          previewCtx.beginPath();
+          previewCtx.moveTo(12, h * 0.72);
+          previewCtx.lineTo(w - 12, h * 0.72);
+          previewCtx.stroke();
+
+          const ent = state.previewEntity;
+          ent.appearance = state.customCharacter;
+          ent.x = w * 0.5;
+          ent.y = h * 0.62;
+
+          if (ent.tauntTimer > 0) ent.tauntTimer = Math.max(0, ent.tauntTimer - dt);
+
+          if (state.previewRunMode) {
+            ent.vx = Math.sin(performance.now() * 0.004) * 55;
+            ent.vy = 95;
+            updateCharacterRig(ent, dt, 140, true);
+          } else {
+            ent.vx = 0;
+            ent.vy = 0;
+            ent.facingX = 0;
+            ent.facingY = 1;
+            updateCharacterRig(ent, dt, 140, false);
+          }
+
+          previewCtx.save();
+          previewCtx.translate(ent.x, ent.y);
+          previewCtx.scale(1.55, 1.55);
+          previewCtx.translate(-ent.x, -ent.y);
+          drawArticulatedCharacter(previewCtx, ent, false);
+          previewCtx.restore();
+        }
+      }
+
+      // 2. Compact Summary Mini Canvas (in Online Tab)
+      if (miniSummaryCanvas && miniSummaryCtx && state.miniSummaryEntity && state.lobbyTab === 'online') {
+        const rect = miniSummaryCanvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          if (miniSummaryCanvas.width !== Math.floor(rect.width * dpr)) {
+            miniSummaryCanvas.width = Math.floor(rect.width * dpr);
+            miniSummaryCanvas.height = Math.floor(rect.height * dpr);
+          }
+          miniSummaryCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const w = rect.width;
+          const h = rect.height;
+          miniSummaryCtx.clearRect(0, 0, w, h);
+
+          miniSummaryCtx.fillStyle = '#5c2415';
+          miniSummaryCtx.fillRect(0, 0, w, h);
+
+          const mEnt = state.miniSummaryEntity;
+          mEnt.appearance = state.customCharacter;
+          mEnt.x = w * 0.5;
+          mEnt.y = h * 0.64;
+          updateCharacterRig(mEnt, dt, 140, false);
+
+          miniSummaryCtx.save();
+          miniSummaryCtx.translate(mEnt.x, mEnt.y);
+          miniSummaryCtx.scale(0.95, 0.95);
+          miniSummaryCtx.translate(-mEnt.x, -mEnt.y);
+          drawArticulatedCharacter(miniSummaryCtx, mEnt, false);
+          miniSummaryCtx.restore();
+        }
+      }
+    }
+
+    function initLobbySelectors() {
+      // Main Lobby Tabs
+      document.getElementById('tabSoloMode').addEventListener('click', () => switchLobbyMainTab('solo'));
+      document.getElementById('tabOnlineMode').addEventListener('click', () => switchLobbyMainTab('online'));
+
+      document.getElementById('btnToggleStudio').addEventListener('click', () => {
+        state.studioExpandedInOnline = !state.studioExpandedInOnline;
+        const studioSec = document.getElementById('characterStudioSection');
+        const lbl = document.getElementById('btnToggleStudioLabel');
+        if (state.studioExpandedInOnline) {
+          studioSec.classList.remove('hidden');
+          lbl.textContent = 'Sembunyikan Studio';
+        } else {
+          studioSec.classList.add('hidden');
+          lbl.textContent = 'Ubah Kostum & Karakter';
+        }
+        sfx.playPing();
+      });
+
+      // Solo Mode Selectors
+      document.querySelectorAll('#modeSelector button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.teamSize = Number(btn.dataset.mode);
+          document.querySelectorAll('#modeSelector button').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const cfg = MODE_CONFIGS[state.teamSize];
+          document.getElementById('arenaSpecBadge').textContent = cfg.spec;
+          document.getElementById('modeDescription').textContent = cfg.desc;
+          sfx.playPing();
+        });
+      });
+
+      const roleDescs = {
+        attacker: 'Terobos semua garis kapur hingga zona ujung, lalu kembali ke markas awal tanpa tersentuh untuk mencetak poin!',
+        defender: 'Jaga garis kapur dan sentuh penyerang yang melintas. Gunakan Pancing Kiri/Kanan (Z/C) untuk menjebak penyerang!',
+        swap: 'Bermain 2 babak bergantian: Babak 1 sebagai Penyerang, Babak 2 bertukar menjadi Penjaga!'
+      };
+
+      document.querySelectorAll('#roleSelector button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedRole = btn.dataset.role;
+          document.querySelectorAll('#roleSelector button').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('roleDescription').textContent = roleDescs[state.selectedRole];
+          sfx.playPing();
+        });
+      });
+
+      document.querySelectorAll('#diffSelector button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.difficulty = btn.dataset.diff;
+          document.querySelectorAll('#diffSelector button').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          sfx.playPing();
+        });
+      });
+
+      // Online Create Room Selectors
+      document.querySelectorAll('#onlineFormatSelector button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.onlineDraft.format = Number(btn.dataset.mode);
+          document.querySelectorAll('#onlineFormatSelector button').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          sfx.playPing();
+        });
+      });
+
+      document.querySelectorAll('#onlineRoundsSelector button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.onlineDraft.rounds = btn.dataset.rounds;
+          document.querySelectorAll('#onlineRoundsSelector button').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          sfx.playPing();
+        });
+      });
+
+      document.querySelectorAll('#onlinePrivacySelector button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.onlineDraft.privacy = btn.dataset.privacy;
+          document.querySelectorAll('#onlinePrivacySelector button').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          sfx.playPing();
+        });
+      });
+
+      // Online Entry & Staging Buttons
+      document.getElementById('btnCreateRoom').addEventListener('click', createOnlineRoom);
+      document.getElementById('btnJoinByCode').addEventListener('click', joinRoomByCodeInput);
+      document.getElementById('joinRoomCodeInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') joinRoomByCodeInput();
+      });
+
+      document.getElementById('btnPasteRoomCode').addEventListener('click', async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            const txt = await navigator.clipboard.readText();
+            const cleaned = txt.replace(/[^a-zA-Z0-9]/g, '').slice(0, 5).toUpperCase();
+            if (cleaned) {
+              document.getElementById('joinRoomCodeInput').value = cleaned;
+              showToast(`Kode ${cleaned} ditempel!`, '📋');
+              return;
+            }
+          }
+        } catch (e) {}
+        document.getElementById('joinRoomCodeInput').value = 'RT05A';
+        showToast('Contoh kode RT05A diisikan!', '🔑');
+      });
+
+      document.getElementById('btnRefreshPublicRooms').addEventListener('click', () => {
+        renderPublicRoomsList();
+        showToast('Daftar arena publik diperbarui!', '🔄');
+        sfx.playPing();
+      });
+
+      document.getElementById('btnLeaveStagingRoom').addEventListener('click', () => {
+        closeStagingRoomView();
+        sfx.playTick();
+      });
+
+      document.getElementById('btnCopyRoomCode').addEventListener('click', () => {
+        if (state.onlineRoom) {
+          copyTextFallback(state.onlineRoom.code, `Kode Room ${state.onlineRoom.code} disalin!`);
+        }
+      });
+
+      document.getElementById('btnCopyInviteLink').addEventListener('click', () => {
+        if (state.onlineRoom) {
+          const fakeInvite = `${window.location.origin}${window.location.pathname}?room=${state.onlineRoom.code}`;
+          copyTextFallback(fakeInvite, `Link undangan Room ${state.onlineRoom.code} disalin!`);
+        }
+      });
+
+      document.getElementById('stagingAutoBotCheckbox').addEventListener('change', (e) => {
+        if (!state.onlineRoom) return;
+        state.onlineRoom.autoFillBot = e.target.checked;
+        syncAutoFillBots();
+        renderStagingRoomUI();
+        sfx.playPing();
+        showToast(
+          state.onlineRoom.autoFillBot ? 'Auto-Fill Bot diaktifkan!' : 'Auto-Fill Bot dimatikan.',
+          '🤖'
+        );
+      });
+
+      document.getElementById('btnSimulateFriendJoin').addEventListener('click', simulateFriendJoinRoom);
+      document.getElementById('btnSwitchMyTeam').addEventListener('click', switchLocalPlayerTeam);
+
+      document.getElementById('btnToggleReady').addEventListener('click', () => {
+        if (!state.onlineRoom) return;
+        const me = state.onlineRoom.members.find((m) => m.isLocalUser);
+        if (me) {
+          me.ready = !me.ready;
+          renderStagingRoomUI();
+          sfx.playPing();
+        }
+      });
+
+      document.querySelectorAll('#quickChatButtons button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sender = state.customCharacter.name || 'Bima';
+          appendStagingChat(sender, btn.dataset.chat);
+          sfx.playPing();
+        });
+      });
+
+      document.getElementById('btnStartOnlineMatch').addEventListener('click', startOnlineMatch);
+
+      // Start & Modal Controls
+      document.getElementById('btnStartMatch').addEventListener('click', startSoloMatch);
+      document.getElementById('btnPlayAgain').addEventListener('click', () => {
+        if (state.onlineRoom) startOnlineMatch();
+        else startSoloMatch();
+      });
+      document.getElementById('btnReturnStagingRoom').addEventListener('click', () => {
+        returnToLobby(true);
+      });
+      document.getElementById('btnBackLobby').addEventListener('click', () => {
+        returnToLobby(false);
+      });
+      document.getElementById('btnQuitMatch').addEventListener('click', () => {
+        returnToLobby(Boolean(state.onlineRoom));
+      });
+
+      document.getElementById('btnRules').addEventListener('click', () => {
+        document.getElementById('rulesModal').classList.remove('hidden');
+      });
+      document.getElementById('btnCloseRules').addEventListener('click', () => {
+        document.getElementById('rulesModal').classList.add('hidden');
+      });
+      document.getElementById('btnGotItRules').addEventListener('click', () => {
+        document.getElementById('rulesModal').classList.add('hidden');
+      });
+
+      document.getElementById('btnAudio').addEventListener('click', (e) => {
+        const muted = sfx.toggleMute();
+        e.currentTarget.textContent = muted ? '🔇' : '🔊';
+      });
+    }
+
+    function returnToLobby(stayInStagingRoom = false) {
+      state.screen = 'lobby';
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('resultModal').classList.add('hidden');
+      document.getElementById('hudScoreboard').classList.add('hidden');
+      document.getElementById('hudScoreboard').classList.remove('flex');
+      document.getElementById('btnQuitMatch').classList.add('hidden');
+      document.getElementById('lobbyScreen').classList.remove('hidden');
+
+      if (stayInStagingRoom && state.onlineRoom) {
+        switchLobbyMainTab('online');
+        openStagingRoomView();
+      } else if (!stayInStagingRoom && state.onlineRoom) {
+        closeStagingRoomView();
+      }
+    }
+
+    // -------------------- MOBILE TOUCH JOYSTICK & BUTTONS --------------------
+    function initTouchControls() {
+      const zone = document.getElementById('touchJoystickZone');
+      const knob = document.getElementById('touchJoystickKnob');
+      if (!zone || !knob) return;
+
+      const handleMove = (clientX, clientY) => {
+        const rect = zone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = rect.width * 0.36;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) {
+          dx = (dx / dist) * maxR;
+          dy = (dy / dist) * maxR;
+        }
+        knob.style.transform = `translate(${dx}px, ${dy}px)`;
+        touchInput.active = true;
+        touchInput.dx = dx / maxR;
+        touchInput.dy = dy / maxR;
+      };
+
+      const resetJoy = () => {
+        touchInput.active = false;
+        touchInput.dx = 0;
+        touchInput.dy = 0;
+        knob.style.transform = 'translate(0px, 0px)';
+      };
+
+      zone.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        const t = e.touches[0];
+        handleMove(t.clientX, t.clientY);
+      }, { passive: false });
+
+      zone.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        const t = e.touches[0];
+        handleMove(t.clientX, t.clientY);
+      }, { passive: false });
+
+      zone.addEventListener('touchend', resetJoy);
+      zone.addEventListener('touchcancel', resetJoy);
+
+      document.getElementById('btnTouchDash')?.addEventListener('click', triggerPrimaryAction);
+      document.getElementById('btnTouchBaitLeft')?.addEventListener('click', () => triggerBait(-1));
+      document.getElementById('btnTouchBaitRight')?.addEventListener('click', () => triggerBait(1));
+      document.getElementById('btnTouchTaunt')?.addEventListener('click', triggerTaunt);
+      document.getElementById('btnTouchSwitch')?.addEventListener('click', switchControlledPlayer);
+      document.getElementById('btnTouchPing')?.addEventListener('click', () => triggerQuickPing(1));
+    }
+
+    // -------------------- MAIN ANIMATION LOOP --------------------
+    let lastFrameTime = performance.now();
+
+    function gameLoop(now) {
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      if (state.screen === 'lobby') {
+        renderCharacterPreview(dt);
+        renderStagingSlotCanvases(dt);
+      } else if (state.screen === 'playing') {
+        update(dt);
+        render();
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.onload = function () {
+      initCharacterCreatorUI();
+      initLobbySelectors();
+      initTouchControls();
+      renderPublicRoomsList();
+      resizeCanvas();
+
+      // Auto-detect ?room=XXXXX query parameter if shared via invite link
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const roomParam = params.get('room');
+        if (roomParam) {
+          switchLobbyMainTab('online');
+          document.getElementById('joinRoomCodeInput').value = roomParam.slice(0, 5).toUpperCase();
+        }
+      } catch (e) {}
+
+      lastFrameTime = performance.now();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
